@@ -15,7 +15,7 @@ FORM = {"species": "cat", "area_lat": "55", "area_lng": "37", "description": "Б
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client(offline_model: None) -> Iterator[TestClient]:
     listings = []
     sightings = [
         dict(

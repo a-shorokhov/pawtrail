@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from supabase import Client
 
+from app import encoder
 from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
 from app.storage import download_photo, uploaded_photo
@@ -78,6 +79,10 @@ def create_listing(
     if not description.strip():
         raise HTTPException(422, "Укажите приметы.")
     jpeg = read_photo(photo)
+    try:
+        embedding = encoder.encode(jpeg)
+    except encoder.Unavailable:
+        embedding = None
     slug = secrets.token_urlsafe(12)
     token = secrets.token_urlsafe(24)
     with uploaded_photo(db, jpeg) as key:
@@ -91,6 +96,7 @@ def create_listing(
                     "area_lat": area_lat,
                     "area_lng": area_lng,
                     "photo_path": key,
+                    "photo_embedding": embedding,
                     "public_slug": slug,
                     "owner_token": token,
                     "search_radius_km": 5.0,

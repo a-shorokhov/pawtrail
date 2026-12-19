@@ -25,7 +25,7 @@ def tables() -> dict[str, list[dict]]:
 
 
 @pytest.fixture
-def api(tables: dict) -> Iterator[TestClient]:
+def api(tables: dict, offline_model: None) -> Iterator[TestClient]:
     photos = {}
 
     def handle(req: httpx.Request) -> httpx.Response:
@@ -71,3 +71,8 @@ def api(tables: dict) -> Iterator[TestClient]:
                 yield c
         finally:
             app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def offline_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.encoder.encode", lambda _: [1.0] + [0.0] * 383)
