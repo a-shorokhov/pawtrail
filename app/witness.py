@@ -1,0 +1,133 @@
+from contextlib import nullcontext
+from datetime import UTC, datetime
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
+from postgrest.exceptions import APIError
+from supabase import Client
+
+from app.db import get_db, log_event
+from app.storage import InvalidPhoto, download_photo, prepare_photo, uploaded_photo
+
+router = APIRouter()
+Database = Annotated[Client, Depends(get_db)]
+CLOSED = "Питомец найден, сбор наблюдений закрыт"
+
+
+def public_listing(db: Client, slug: str) -> dict[str, Any]:
+    rows = (
+        db.table("listings")
+        .select("id,status,species,title,description,area_lat,area_lng,photo_path")
+        .eq("public_slug", slug)
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not rows:
+        raise HTTPException(404, "Объявление не найдено")
+    return rows[0]
+
+
+@router.get("/p/{public_slug}")
+def card(public_slug: str, db: Database) -> dict[str, Any]:
+    row = public_listing(db, public_slug)
+    if row["status"] != "active":
+        return {"status": "closed", "message": CLOSED}
+    log_event(db, "sighting_form_opened", source_type="direct_link", listing_id=row["id"])
+    return {
+        "status": "active",
+        "species": row["species"],
+        "title": row["title"],
+        "description": row["description"],
+        "photo_url": f"/p/{public_slug}/photo",
+        "area_lat": round(row["area_lat"], 2),
+        "area_lng": round(row["area_lng"], 2),
+    }
+
+
+@router.get(
+    "/p/{public_slug}/photo",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+)
+def cover(public_slug: str, db: Database) -> Response:
+    row = public_listing(db, public_slug)
+    if row["status"] != "active":
+        raise HTTPException(404, "Фото не найдено")
+    return Response(download_photo(db, row["photo_path"]), media_type="image/jpeg")
+
+
+def observation(
+    lat: Annotated[float, Form(ge=-90, le=90)],
+    lng: Annotated[float, Form(ge=-180, le=180)],
+    seen_at: Annotated[str, Form(description="ISO 8601, например 2025-01-01T18:59:00+03:00")],
+    seen_at_approx: Annotated[bool, Form()] = False,
+    location_note: Annotated[str, Form()] = "",
+    contact: Annotated[str, Form()] = "",
+    comment: Annotated[str, Form()] = "",
+) -> dict[str, Any]:
+    try:
+        when = datetime.fromisoformat(seen_at)
+        if when.tzinfo is None or when.astimezone(UTC) > datetime.now(UTC):
+            raise ValueError
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, "Укажите дату и время с часовым поясом, не в будущем.") from exc
+    return dict(
+        lat=lat,
+        lng=lng,
+        seen_at=when.isoformat(),
+        seen_at_approx=seen_at_approx,
+        location_note=location_note.strip() or None,
+        contact=contact.strip() or None,
+        comment=comment.strip() or None,
+    )
+
+
+Observation = Annotated[dict[str, Any], Depends(observation)]
+
+
+def read_photo(photo: UploadFile) -> bytes:
+    try:
+        return prepare_photo(photo.file)
+    except InvalidPhoto as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.post("/p/{public_slug}/sightings", status_code=201)
+def report_direct(
+    public_slug: str, db: Database, fields: Observation, photo: UploadFile | None = None
+) -> dict[str, str]:
+    row = public_listing(db, public_slug)
+    if row["status"] != "active":
+        raise HTTPException(409, CLOSED)
+    upload = uploaded_photo(db, read_photo(photo)) if photo else nullcontext(None)
+    try:
+        with upload as key:
+            saved = (
+                db.table("sightings")
+                .insert(
+                    {
+                        **fields,
+                        "photo_path": key,
+                        "source_type": "direct_link",
+                        "species": row["species"],
+                        "listing_id": row["id"],
+                    }
+                )
+                .execute()
+                .data[0]
+            )
+    except APIError as exc:
+        if exc.code == "23514" and exc.message == "Listing unavailable":
+            raise HTTPException(409, CLOSED) from exc
+        raise
+    log_event(
+        db,
+        "sighting_submitted",
+        sighting_id=saved["id"],
+        source_type="direct_link",
+        species=row["species"],
+        has_photo=bool(photo),
+        seen_at_approx=fields["seen_at_approx"],
+    )
+    return {"message": "Наблюдение передано владельцу"}

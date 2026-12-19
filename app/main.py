@@ -13,11 +13,13 @@ from supabase import Client
 
 from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
-from app.storage import InvalidPhoto, download_photo, prepare_photo, uploaded_photo
+from app.storage import download_photo, uploaded_photo
+from app.witness import read_photo, router
 
 ROOT = Path(__file__).parent
 logging.getLogger("uvicorn.access").addFilter(PrivatePathFilter())
 app = FastAPI(title="Где видели питомца", redirect_slashes=False)
+app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 templates = Jinja2Templates(directory=ROOT / "templates")
 
@@ -75,11 +77,7 @@ def create_listing(
 ) -> dict[str, str]:
     if not description.strip():
         raise HTTPException(422, "Укажите приметы.")
-    try:
-        jpeg = prepare_photo(photo.file)
-    except InvalidPhoto as exc:
-        raise HTTPException(422, str(exc)) from exc
-
+    jpeg = read_photo(photo)
     slug = secrets.token_urlsafe(12)
     token = secrets.token_urlsafe(24)
     with uploaded_photo(db, jpeg) as key:

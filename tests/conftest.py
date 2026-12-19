@@ -1,0 +1,73 @@
+import json
+from collections.abc import Iterator
+from io import BytesIO
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+from supabase import ClientOptions, create_client
+
+from app.db import get_db
+from app.main import app
+
+
+@pytest.fixture
+def photo() -> bytes:
+    raw = BytesIO()
+    Image.new("RGB", (32, 32), "red").save(raw, "PNG")
+    return raw.getvalue()
+
+
+@pytest.fixture
+def tables() -> dict[str, list[dict]]:
+    return {name: [] for name in ("listings", "sightings", "match_suggestions", "events")}
+
+
+@pytest.fixture
+def api(tables: dict) -> Iterator[TestClient]:
+    photos = {}
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        path = req.url.path
+        if "/storage/v1/" in path:
+            key = path.split("/")[-1]
+            if req.method == "POST":
+                photos[key] = req.content[
+                    req.content.index(b"\xff\xd8") : req.content.rindex(b"\xff\xd9") + 2
+                ]
+                return httpx.Response(200, json={"Key": key})
+            return httpx.Response(200, content=photos[key])
+        table = path.split("/")[-1]
+        rows = tables[table]
+        if req.method == "POST":
+            row = json.loads(req.content)
+            row["id"] = len(rows) + 1
+            if table == "listings":
+                row["status"] = "active"
+            rows.append(row)
+            return httpx.Response(201, json=[row])
+        params = req.url.params
+        found = [
+            r
+            for r in rows
+            if all(str(r[k]) == v[3:] for k, v in params.items() if v.startswith("eq."))
+        ]
+        if req.method == "PATCH":
+            for r in found:
+                r.update(json.loads(req.content))
+        if params.get("order") == "seen_at.desc":
+            found.sort(key=lambda r: r["seen_at"], reverse=True)
+        fields = params.get("select")
+        if fields:
+            found = [{k: r[k] for k in fields.split(",")} for r in found]
+        return httpx.Response(200, json=found)
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as http:
+        db = create_client("https://example.test", "dummy", ClientOptions(httpx_client=http))
+        app.dependency_overrides[get_db] = lambda: db
+        try:
+            with TestClient(app) as c:
+                yield c
+        finally:
+            app.dependency_overrides.clear()
