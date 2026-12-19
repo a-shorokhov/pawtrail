@@ -1,11 +1,19 @@
 import logging
+import secrets
+from collections.abc import Awaitable, Callable
 from pathlib import Path
+from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from supabase import Client
 
 from app.access_log import PrivatePathFilter
+from app.db import get_db, log_event
+from app.storage import InvalidPhoto, download_photo, prepare_photo, uploaded_photo
 
 ROOT = Path(__file__).parent
 logging.getLogger("uvicorn.access").addFilter(PrivatePathFilter())
@@ -17,3 +25,145 @@ templates = Jinja2Templates(directory=ROOT / "templates")
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+Database = Annotated[Client, Depends(get_db)]
+
+
+@app.middleware("http")
+async def protect_private_routes(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    path = request.scope["path"]
+    try:
+        response = await call_next(request)
+    except Exception:
+        # Never pass database URLs, request bodies or exception details to the client/log.
+        logging.getLogger(__name__).error("Ошибка обработки запроса")
+        response = JSONResponse({"detail": "Сервис временно недоступен. Повторите позже."}, 503)
+    if path.startswith("/manage/") or path == "/listings":
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    labels = {
+        "photo": "Выберите фото.",
+        "species": "Выберите кошку или собаку.",
+        "description": "Укажите приметы.",
+        "area_lat": "Отметьте точку пропажи на карте.",
+        "area_lng": "Отметьте точку пропажи на карте.",
+        "lat": "Укажите точку встречи.",
+        "lng": "Укажите точку встречи.",
+        "seen_at": "Проверьте дату и время.",
+    }
+    field = str(exc.errors()[0]["loc"][-1])
+    return JSONResponse({"detail": labels.get(field, "Проверьте введённые данные.")}, 422)
+
+
+@app.post("/listings", status_code=201)
+def create_listing(
+    db: Database,
+    species: Annotated[Literal["cat", "dog"], Form()],
+    description: Annotated[str, Form()],
+    area_lat: Annotated[float, Form(ge=-90, le=90)],
+    area_lng: Annotated[float, Form(ge=-180, le=180)],
+    photo: UploadFile,
+    title: Annotated[str, Form()] = "",
+) -> dict[str, str]:
+    if not description.strip():
+        raise HTTPException(422, "Укажите приметы.")
+    try:
+        jpeg = prepare_photo(photo.file)
+    except InvalidPhoto as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+    slug = secrets.token_urlsafe(12)
+    token = secrets.token_urlsafe(24)
+    with uploaded_photo(db, jpeg) as key:
+        result = (
+            db.table("listings")
+            .insert(
+                {
+                    "species": species,
+                    "title": title.strip() or None,
+                    "description": description.strip(),
+                    "area_lat": area_lat,
+                    "area_lng": area_lng,
+                    "photo_path": key,
+                    "public_slug": slug,
+                    "owner_token": token,
+                    "search_radius_km": 5.0,
+                }
+            )
+            .execute()
+        )
+    log_event(
+        db,
+        "listing_created",
+        listing_id=result.data[0]["id"],
+        species=species,
+        search_radius_km=5.0,
+    )
+    return {"public_url": f"/p/{slug}", "manage_url": f"/manage/{token}"}
+
+
+def owned_listing(db: Client, token: str) -> dict[str, Any]:
+    rows = (
+        db.table("listings")
+        .select("id,public_slug,title,species,description,status,area_lat,area_lng")
+        .eq("owner_token", token)
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not rows:
+        raise HTTPException(404, "Страница не найдена")
+    return rows[0]
+
+
+@app.get("/manage/{owner_token}")
+def manage(owner_token: str, db: Database) -> dict[str, Any]:
+    listing = owned_listing(db, owner_token)
+    rows = (
+        db.table("sightings")
+        .select("id,lat,lng,seen_at,seen_at_approx,location_note,comment,contact,photo_path")
+        .eq("listing_id", listing["id"])
+        .eq("source_type", "direct_link")
+        .order("seen_at", desc=True)
+        .execute()
+        .data
+    )
+    for row in rows:
+        row["has_photo"] = bool(row.pop("photo_path"))
+    log_event(
+        db, "owner_map_opened", listing_id=listing["id"], sightings_count=len(rows), matches_count=0
+    )
+    return {"listing": listing, "sightings": rows}
+
+
+@app.get("/manage/{owner_token}/sightings/{sighting_id}/photo")
+def private_photo(owner_token: str, sighting_id: int, db: Database) -> Response:
+    listing = owned_listing(db, owner_token)
+    rows = (
+        db.table("sightings")
+        .select("photo_path")
+        .eq("listing_id", listing["id"])
+        .eq("source_type", "direct_link")
+        .eq("id", sighting_id)
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not rows or not rows[0]["photo_path"]:
+        raise HTTPException(404, "Фото не найдено")
+    return Response(download_photo(db, rows[0]["photo_path"]), media_type="image/jpeg")
+
+
+@app.post("/manage/{owner_token}/close")
+def close_listing(owner_token: str, db: Database) -> dict[str, str]:
+    listing = owned_listing(db, owner_token)
+    db.table("listings").update({"status": "closed"}).eq("id", listing["id"]).execute()
+    return {"status": "closed"}
