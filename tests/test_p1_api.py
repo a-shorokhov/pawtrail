@@ -69,3 +69,19 @@ def test_bad_point(api: TestClient, photo: bytes, changes: dict, tables: dict) -
     url = publish(api, photo)["public_url"]
     assert api.post(url + "/sightings", data=POINT | changes).status_code == 422
     assert not tables["sightings"]
+
+
+def test_repeat_after_error_and_duplicate(api: TestClient, photo: bytes, tables: dict) -> None:
+    url = publish(api, photo)["public_url"] + "/sightings"
+    headers = {"Idempotency-Key": "4a14b3e8-edb3-4f66-9c4a-114279fe9af3"}
+    assert api.post(url, data=POINT | {"lat": "91"}, headers=headers).status_code == 422
+    assert api.post(url, data=POINT, headers=headers).status_code == 201
+    assert api.post(url, data=POINT, headers=headers).status_code == 409
+    assert len(tables["sightings"]) == 1
+
+
+def test_rate_limit(api: TestClient) -> None:
+    for _ in range(30):
+        assert api.post("/listings").status_code == 422
+    assert api.post("/listings").status_code == 429
+    assert api.get("/health").status_code == 200

@@ -36,3 +36,9 @@ def api(tables: dict, offline_model: None) -> Iterator[TestClient]:
 @pytest.fixture
 def offline_model(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.encoder.encode", lambda _: [1.0] + [0.0] * 383)
+
+
+@pytest.fixture(autouse=True)
+def reset_guards(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.submissions._attempts", {})
+    monkeypatch.setattr("app.submissions._submissions", {})

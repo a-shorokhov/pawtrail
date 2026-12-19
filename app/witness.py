@@ -10,6 +10,7 @@ from supabase import Client
 from app import encoder, matcher
 from app.db import get_db, log_event
 from app.storage import InvalidPhoto, download_photo, prepare_photo, uploaded_photo
+from app.submissions import guard
 
 router = APIRouter()
 Database = Annotated[Client, Depends(get_db)]
@@ -95,7 +96,7 @@ def read_photo(photo: UploadFile) -> bytes:
         raise HTTPException(422, str(exc)) from exc
 
 
-@router.post("/p/{public_slug}/sightings", status_code=201)
+@router.post("/p/{public_slug}/sightings", status_code=201, dependencies=[Depends(guard)])
 def report_direct(
     public_slug: str, db: Database, fields: Observation, photo: UploadFile | None = None
 ) -> dict[str, str]:
@@ -135,7 +136,7 @@ def report_direct(
     return {"message": "Наблюдение передано владельцу"}
 
 
-@router.post("/sightings/photo", status_code=201)
+@router.post("/sightings/photo", status_code=201, dependencies=[Depends(guard)])
 def report_photo(
     db: Database,
     fields: Observation,

@@ -15,6 +15,7 @@ from app import encoder
 from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
 from app.storage import download_photo, uploaded_photo
+from app.submissions import guard
 from app.witness import read_photo, router
 
 ROOT = Path(__file__).parent
@@ -67,7 +68,7 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
     return JSONResponse({"detail": labels.get(field, "Проверьте введённые данные.")}, 422)
 
 
-@app.post("/listings", status_code=201)
+@app.post("/listings", status_code=201, dependencies=[Depends(guard)])
 def create_listing(
     db: Database,
     species: Annotated[Literal["cat", "dog"], Form()],
