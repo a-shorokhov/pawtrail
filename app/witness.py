@@ -204,3 +204,8 @@ def report_photo(
     if ids:
         return {"status": "matched", "message": "Наблюдение передано владельцам"}
     return {"status": "empty", "message": "Среди активных объявлений совпадений пока не найдено"}
+
+
+def report_opened(db: Database) -> None:
+    """Attach as a dependency to the HTML GET /report when the screen is added."""
+    log_event(db, "sighting_form_opened", source_type="homepage_ai", listing_id=None)

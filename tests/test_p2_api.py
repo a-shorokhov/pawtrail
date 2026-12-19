@@ -86,3 +86,14 @@ def test_private_matches(api: TestClient, photo: bytes, monkeypatch: pytest.Monk
         current = api.get(owner).json()
         assert current["listing"]["status"] == "active"
         assert current["matches"][0]["owner_verdict"] == verdict
+
+
+def test_report_opened(api: TestClient, tables: dict) -> None:
+    from app.db import get_db
+    from app.main import app
+    from app.witness import report_opened
+
+    report_opened(app.dependency_overrides[get_db]())
+    event = tables["events"][0]
+    assert event["event_name"] == "sighting_form_opened"
+    assert json.loads(event["payload_json"]) == {"source_type": "homepage_ai", "listing_id": None}

@@ -65,7 +65,13 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
         "seen_at": "Проверьте дату и время.",
     }
     field = str(exc.errors()[0]["loc"][-1])
-    return JSONResponse({"detail": labels.get(field, "Проверьте введённые данные.")}, 422)
+    return JSONResponse(
+        {
+            "detail": labels.get(field, "Проверьте введённые данные."),
+            "field": field if field in labels else None,
+        },
+        422,
+    )
 
 
 @app.post("/listings", status_code=201, dependencies=[Depends(guard)])
@@ -166,7 +172,11 @@ def manage(owner_token: str, db: Database) -> dict[str, Any]:
     return {"listing": listing, "sightings": rows, "matches": matches}
 
 
-@app.get("/manage/{owner_token}/sightings/{sighting_id}/photo")
+@app.get(
+    "/manage/{owner_token}/sightings/{sighting_id}/photo",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+)
 def private_photo(owner_token: str, sighting_id: int, db: Database) -> Response:
     listing = owned_listing(db, owner_token)
     rows = (
