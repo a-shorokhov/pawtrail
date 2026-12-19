@@ -12,17 +12,15 @@
 
 ## Локальный запуск
 
-Проверено на Python 3.12. Из корня проекта выполните
+[Инструкция для Ольги, примеры API и результаты проверок](docs/backend-handoff.md)
+
+После установки зависимостей через Python 3.12 из корня проекта можно запустить тестовый стенд без Supabase
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --reload
+.venv/bin/python -m spikes.download_model
+MATCH_THRESHOLD=0.821 .venv/bin/python -m tests.local_api
 ```
 
-`GET /health` проверяет процесс без обращения к внешним системам. Для работы с данными примените `migrations/001_init.sql` однократно в отдельном проекте Supabase и задайте переменные из `.env.example` в окружении процесса. Приложение не читает файл автоматически. Не передавайте ключ браузеру. Порог подбора определяется после калибровки.
+[Открыть /docs](http://127.0.0.1:8000/docs). На стенде используется настоящая модель, тестовые записи живут в памяти до остановки процесса.
 
-```sh
-.venv/bin/ruff check app tests
-.venv/bin/pytest -q
-```
+Для хранения в Supabase нужны обе миграции из `migrations/` в порядке номеров и окружение по `.env.example`. Запуск через `.venv/bin/uvicorn app.main:app --reload`. Сервер не читает .env автоматически. Не передавайте ключ браузеру.
