@@ -54,6 +54,7 @@ async def protect_private_routes(
 async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     labels = {
         "photo": "Выберите фото.",
+        "verdict": "Выберите possible или not_mine.",
         "species": "Выберите кошку или собаку.",
         "description": "Укажите приметы.",
         "area_lat": "Отметьте точку пропажи на карте.",
@@ -142,10 +143,26 @@ def manage(owner_token: str, db: Database) -> dict[str, Any]:
     )
     for row in rows:
         row["has_photo"] = bool(row.pop("photo_path"))
-    log_event(
-        db, "owner_map_opened", listing_id=listing["id"], sightings_count=len(rows), matches_count=0
+    matches = (
+        db.table("match_suggestions")
+        .select(
+            "id,owner_verdict,sighting:sightings!inner(id,lat,lng,seen_at,seen_at_approx,"
+            "location_note,comment,contact)"
+        )
+        .eq("listing_id", listing["id"])
+        .eq("sighting.source_type", "homepage_ai")
+        .order("id", desc=True)
+        .execute()
+        .data
     )
-    return {"listing": listing, "sightings": rows}
+    log_event(
+        db,
+        "owner_map_opened",
+        listing_id=listing["id"],
+        sightings_count=len(rows),
+        matches_count=len(matches),
+    )
+    return {"listing": listing, "sightings": rows, "matches": matches}
 
 
 @app.get("/manage/{owner_token}/sightings/{sighting_id}/photo")
@@ -161,6 +178,18 @@ def private_photo(owner_token: str, sighting_id: int, db: Database) -> Response:
         .execute()
         .data
     )
+    if not rows:
+        links = (
+            db.table("match_suggestions")
+            .select("sighting:sightings!inner(photo_path)")
+            .eq("listing_id", listing["id"])
+            .eq("sighting_id", sighting_id)
+            .eq("sighting.source_type", "homepage_ai")
+            .limit(1)
+            .execute()
+            .data
+        )
+        rows = [link["sighting"] for link in links]
     if not rows or not rows[0]["photo_path"]:
         raise HTTPException(404, "Фото не найдено")
     return Response(download_photo(db, rows[0]["photo_path"]), media_type="image/jpeg")
@@ -171,3 +200,25 @@ def close_listing(owner_token: str, db: Database) -> dict[str, str]:
     listing = owned_listing(db, owner_token)
     db.table("listings").update({"status": "closed"}).eq("id", listing["id"]).execute()
     return {"status": "closed"}
+
+
+@app.post("/manage/{owner_token}/matches/{match_id}")
+def verdict(
+    owner_token: str,
+    match_id: int,
+    db: Database,
+    verdict: Annotated[Literal["possible", "not_mine"], Form()],
+) -> dict[str, str]:
+    listing = owned_listing(db, owner_token)
+    updated = (
+        db.table("match_suggestions")
+        .update({"owner_verdict": verdict})
+        .eq("listing_id", listing["id"])
+        .eq("id", match_id)
+        .execute()
+        .data
+    )
+    if not updated:
+        raise HTTPException(404, "Совпадение не найдено")
+    log_event(db, "match_verdict_set", listing_id=listing["id"], match_id=match_id, verdict=verdict)
+    return {"owner_verdict": verdict}

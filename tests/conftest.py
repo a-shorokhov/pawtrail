@@ -71,7 +71,11 @@ def api(tables: dict, offline_model: None) -> Iterator[TestClient]:
         found = [
             r
             for r in rows
-            if all(str(r[k]) == v[3:] for k, v in params.items() if v.startswith("eq."))
+            if all(
+                str(r[k]) == v[3:]
+                for k, v in params.items()
+                if v.startswith("eq.") and "." not in k
+            )
         ]
         if req.method == "PATCH":
             for r in found:
@@ -79,6 +83,19 @@ def api(tables: dict, offline_model: None) -> Iterator[TestClient]:
         if params.get("order") == "seen_at.desc":
             found.sort(key=lambda r: r["seen_at"], reverse=True)
         fields = params.get("select")
+        if fields and "sighting:sightings!inner(" in fields:
+            parent, _, child = fields.partition("sighting:sightings!inner(")
+            merged = []
+            for row in found:
+                for sighting in tables["sightings"]:
+                    if (
+                        sighting["id"] == row["sighting_id"]
+                        and params["sighting.source_type"] == "eq." + sighting["source_type"]
+                    ):
+                        result = {k: row[k] for k in parent.split(",") if k}
+                        result["sighting"] = {k: sighting[k] for k in child[:-1].split(",")}
+                        merged.append(result)
+            return httpx.Response(200, json=merged)
         if fields:
             found = [{k: r[k] for k in fields.split(",")} for r in found]
         return httpx.Response(200, json=found)

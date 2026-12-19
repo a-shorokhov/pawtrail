@@ -63,3 +63,26 @@ def test_required_photo(api: TestClient, photo: bytes) -> None:
         ).status_code
         == 422
     )
+
+
+def test_private_matches(api: TestClient, photo: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MATCH_THRESHOLD", "0.745")
+    owner = publish(api, photo)["manage_url"]
+    outsider = publish(api, photo, "dog")["manage_url"]
+    assert api.post(URL, data=DATA, files={"photo": photo}).status_code == 201
+    result = api.get(owner).json()
+    assert not result["sightings"]
+    match = result["matches"][0]
+    assert match["owner_verdict"] == "pending"
+    assert not api.get(outsider).json()["matches"]
+    path = f"/sightings/{match['sighting']['id']}/photo"
+    assert api.get(outsider + path).status_code == 404
+    assert api.get(owner + path).content.startswith(b"\xff\xd8")
+    route = f"/matches/{match['id']}"
+    assert api.post(outsider + route, data={"verdict": "possible"}).status_code == 404
+    assert api.post(owner + route, data={"verdict": "close"}).status_code == 422
+    for verdict in ("possible", "not_mine"):
+        assert api.post(owner + route, data={"verdict": verdict}).status_code == 200
+        current = api.get(owner).json()
+        assert current["listing"]["status"] == "active"
+        assert current["matches"][0]["owner_verdict"] == verdict

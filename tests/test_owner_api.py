@@ -42,6 +42,8 @@ def client(offline_model: None) -> Iterator[TestClient]:
             assert req.url.path.endswith("/photos/private.jpg")
             return httpx.Response(200, content=b"photo")
         table = req.url.path.split("/")[-1]
+        if table == "match_suggestions":
+            return httpx.Response(200, json=[])
         rows = {"listings": listings, "sightings": sightings, "events": events}[table]
         if req.method == "POST":
             row = json.loads(req.content)
