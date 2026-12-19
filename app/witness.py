@@ -1,11 +1,13 @@
 from contextlib import nullcontext
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from time import perf_counter
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
 from postgrest.exceptions import APIError
 from supabase import Client
 
+from app import encoder, matcher
 from app.db import get_db, log_event
 from app.storage import InvalidPhoto, download_photo, prepare_photo, uploaded_photo
 
@@ -131,3 +133,73 @@ def report_direct(
         seen_at_approx=fields["seen_at_approx"],
     )
     return {"message": "Наблюдение передано владельцу"}
+
+
+@router.post("/sightings/photo", status_code=201)
+def report_photo(
+    db: Database,
+    fields: Observation,
+    species: Annotated[Literal["cat", "dog"], Form()],
+    photo: UploadFile,
+) -> dict[str, str]:
+    jpeg = read_photo(photo)
+    start = perf_counter()
+    count = 0
+    try:
+        candidates = matcher.nearby(db, species, fields["lat"], fields["lng"])
+        count = len(candidates)
+        selected, score = matcher.match(db, candidates, jpeg)
+        with uploaded_photo(db, jpeg) as key:
+            saved = (
+                db.rpc(
+                    "submit_photo",
+                    {
+                        "report": {**fields, "species": species, "photo_path": key},
+                        "candidates": [{"id": i, "score": s} for i, s in selected],
+                    },
+                )
+                .execute()
+                .data
+            )
+    except Exception as exc:
+        error = str(exc) if isinstance(exc, encoder.Unavailable) else "unavailable"
+        log_event(
+            db,
+            "ai_match_evaluated",
+            species=species,
+            sighting_id=None,
+            geo_candidates_count=count,
+            matched_listing_ids=[],
+            top_score=None,
+            latency_ms=round((perf_counter() - start) * 1000),
+            error=error,
+        )
+        raise HTTPException(
+            503, "Сравнение временно недоступно. Повторите отправку позже."
+        ) from exc
+
+    ids = saved["matched_listing_ids"]
+    elapsed = round((perf_counter() - start) * 1000)
+    log_event(
+        db,
+        "sighting_submitted",
+        sighting_id=saved["sighting_id"],
+        source_type="homepage_ai",
+        species=species,
+        has_photo=True,
+        seen_at_approx=fields["seen_at_approx"],
+    )
+    log_event(
+        db,
+        "ai_match_evaluated",
+        sighting_id=saved["sighting_id"],
+        species=species,
+        geo_candidates_count=count,
+        matched_listing_ids=ids,
+        top_score=score,
+        latency_ms=elapsed,
+        error=None,
+    )
+    if ids:
+        return {"status": "matched", "message": "Наблюдение передано владельцам"}
+    return {"status": "empty", "message": "Среди активных объявлений совпадений пока не найдено"}

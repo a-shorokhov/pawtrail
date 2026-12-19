@@ -54,7 +54,16 @@ def log_event(db: Client, name: str, **fields: object) -> None:
         if key not in allowed:
             continue
         if key == "error":
-            payload[key] = "unavailable" if value else None
+            allowed_errors = (
+                "busy",
+                "timeout",
+                "threshold",
+                "model",
+                "vector",
+                "weights",
+                "worker",
+            )
+            payload[key] = value if value in allowed_errors else ("unavailable" if value else None)
         elif key == "matched_listing_ids":
             if isinstance(value, list) and all(type(i) is int for i in value):
                 payload[key] = value

@@ -39,6 +39,26 @@ def api(tables: dict, offline_model: None) -> Iterator[TestClient]:
                 return httpx.Response(200, json={"Key": key})
             return httpx.Response(200, content=photos[key])
         table = path.split("/")[-1]
+        if table == "submit_photo":
+            body = json.loads(req.content)
+            sid = len(tables["sightings"]) + 1
+            tables["sightings"].append(
+                dict(body["report"], id=sid, source_type="homepage_ai", listing_id=None)
+            )
+            suggestions = tables["match_suggestions"]
+            ids = []
+            for match in body["candidates"]:
+                ids.append(match["id"])
+                suggestions.append(
+                    dict(
+                        id=len(suggestions) + 1,
+                        listing_id=match["id"],
+                        sighting_id=sid,
+                        owner_verdict="pending",
+                        similarity_score=match["score"],
+                    )
+                )
+            return httpx.Response(200, json={"sighting_id": sid, "matched_listing_ids": ids})
         rows = tables[table]
         if req.method == "POST":
             row = json.loads(req.content)
