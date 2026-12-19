@@ -23,7 +23,7 @@ def main() -> None:
         {(r["species"], r["animal"]) for r in rows if r["split"] == s}
         for s in ("calibration", "control")
     ]
-    if ids[0] & ids[1] or len({r["sha256"] for r in rows}) != 80:
+    if ids[0] & ids[1] or len({r["sha256"] for r in rows}) != 128:
         raise ValueError("Check dataset separation")
     timings = []
     queries = []
@@ -39,7 +39,9 @@ def main() -> None:
             vector = encode(jpeg, timeout=60)
             timings.append(perf_counter() - start)
             (gallery if r["role"] == "gallery" else animals)[int(r["animal"])] = vector
-        assert len(gallery) == len(animals) == 10 and len(gallery.keys() & animals.keys()) == 5
+        assert (
+            len(gallery) == 22 and len(animals) == 10 and len(gallery.keys() & animals.keys()) == 5
+        )
         for animal, vector in animals.items():
             scores = [(i, similarity(vector, v)) for i, v in gallery.items()]
             queries.append((animal if animal in gallery else None, scores))

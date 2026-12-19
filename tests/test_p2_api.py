@@ -13,7 +13,7 @@ DATA = POINT | {"species": "cat"}
 def test_filter_and_restore(
     api: TestClient, photo: bytes, tables: dict, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("MATCH_THRESHOLD", "0.745")
+    monkeypatch.setenv("MATCH_THRESHOLD", "0.821")
     for _ in range(6):
         publish(api, photo)
     publish(api, photo, "dog")
@@ -66,7 +66,7 @@ def test_required_photo(api: TestClient, photo: bytes) -> None:
 
 
 def test_private_matches(api: TestClient, photo: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("MATCH_THRESHOLD", "0.745")
+    monkeypatch.setenv("MATCH_THRESHOLD", "0.821")
     owner = publish(api, photo)["manage_url"]
     outsider = publish(api, photo, "dog")["manage_url"]
     assert api.post(URL, data=DATA, files={"photo": photo}).status_code == 201

@@ -15,7 +15,7 @@ real_encode = encoder.encode
 @pytest.mark.skipif(os.getenv("RUN_DINO") != "1", reason="requires pinned local model and samples")
 def test_cpu_api(api: TestClient, monkeypatch: pytest.MonkeyPatch, tables: dict) -> None:
     monkeypatch.setattr(encoder, "encode", real_encode)
-    monkeypatch.setenv("MATCH_THRESHOLD", "0.745")
+    monkeypatch.setenv("MATCH_THRESHOLD", "0.821")
     assert api.get("/docs").status_code == 200
     assert "/sightings/photo" in api.get("/openapi.json").json()["paths"]
     photo = Path("data/calibration/cat/gallery/0001_000.JPG").read_bytes()
