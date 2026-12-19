@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Где видели питомца{% endblock %}</title>
+  <link rel="stylesheet" href="/static/base.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header><a href="/">Где видели питомца</a></header>
+  <main>{% block content %}{% endblock %}</main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
