@@ -22,6 +22,7 @@ def test_create_page_uses_map_config(monkeypatch: pytest.MonkeyPatch) -> None:
         assert page.status_code == 200
         assert 'data-lat="56.78"' in page.text
         assert 'action="/listings"' in page.text
+        assert 'aria-label="Поиск по адресу"' in page.text
 
 
 HTML = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
@@ -31,6 +32,7 @@ def test_report_event_and_missing_card(api: TestClient, tables: dict) -> None:
     report = api.get("/report")
     assert report.status_code == 200
     assert 'action="/sightings/photo"' in report.text
+    assert 'aria-label="Поиск по адресу"' in report.text
     assert tables["events"][-1]["event_name"] == "sighting_form_opened"
     missing = api.get("/p/unknown", headers=HTML)
     assert missing.status_code == 404
@@ -48,6 +50,7 @@ def test_card_negotiation_privacy_and_closure(api: TestClient, photo: bytes) -> 
     page = api.get(path, headers=HTML)
     assert page.headers["vary"] == "Accept"
     assert 'data-lat="54.12"' in page.text
+    assert page.text.count('aria-label="Поиск по адресу"') == 1
     assert "54.12345" not in page.text
     assert links["manage_url"] not in page.text
     assert "&lt;b&gt;Мурка&lt;/b&gt;" in page.text

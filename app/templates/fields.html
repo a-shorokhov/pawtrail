@@ -34,6 +34,13 @@
 <div class="field">
   {% if picker %}
   <div class="row"><strong>{{ label }}</strong><button class="plain" type="button" data-locate>{{ icon("locate") }}Я здесь</button></div>
+  <div class="address">
+    <input type="search" aria-label="Поиск по адресу" placeholder="Город, улица, дом"
+           autocomplete="off" enterkeyhint="search" maxlength="160" spellcheck="false">
+    <button type="button" class="find" aria-label="Найти адрес" title="Найти адрес">{{ icon("search") }}</button>
+    <div class="addresses" hidden></div>
+    <small role="status"></small>
+  </div>
   <input type="hidden" name="{{ prefix }}lat"><input type="hidden" name="{{ prefix }}lng">
   {% endif %}
   <div class="map" data-lat="{{ lat }}" data-lng="{{ lng }}" data-zoom="{{ zoom }}"

@@ -26,6 +26,100 @@ export function marker(map, point, title, type = "place", number = "") {
   return L.marker(point, {icon, title, alt: title}).addTo(map);
 }
 
+function addressSearch(box, onChoose) {
+  const input = box.querySelector("input");
+  const button = box.querySelector(".find");
+  const results = box.querySelector(".addresses");
+  const status = box.querySelector("[role=status]");
+  let pending;
+
+  function close() {
+    pending?.abort();
+    pending = null;
+    button.disabled = false;
+    results.hidden = true;
+    results.replaceChildren();
+    status.textContent = "";
+  }
+
+  async function search() {
+    const query = input.value.trim();
+    if (pending) return;
+    close();
+    if (!query) return input.focus();
+    const request = new AbortController();
+    pending = request;
+    const timeout = setTimeout(() => request.abort(), 9000);
+    button.disabled = true;
+    status.textContent = "Ищем адрес…";
+    try {
+      const params = new URLSearchParams({q: query, limit: 6, lang: "default"});
+      const response = await fetch("https://photon.komoot.io/api/?" + params, {
+        signal: request.signal, referrerPolicy: "no-referrer", credentials: "omit",
+      });
+      if (!response.ok) throw new Error();
+      const {features} = await response.json();
+      if (pending !== request) return;
+      const seen = new Set();
+      for (const {geometry, properties: place} of features) {
+        const [lng, lat] = geometry.coordinates;
+        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) continue;
+        const street = [place.street, place.housenumber].filter(Boolean).join(", ");
+        const parts = [street, place.housenumber && place.street ? null : place.name,
+          place.city, place.state, place.country];
+        const address = [...new Set(parts.filter(Boolean))].join(", ");
+        if (!address || seen.has(address)) continue;
+        seen.add(address);
+        const option = document.createElement("button");
+        option.type = "button";
+        option.textContent = address;
+        option.onclick = () => {
+          onChoose(L.latLng(lat, lng), place.housenumber ? 18 : 16);
+          input.value = address;
+        };
+        results.append(option);
+      }
+      results.hidden = !results.childElementCount;
+      status.textContent = results.hidden ? "Адрес не найден. Уточните город и улицу." : "Выберите адрес";
+    } catch {
+      if (pending === request) status.textContent = "Поиск недоступен. Попробуйте ещё раз или отметьте точку на карте.";
+    } finally {
+      clearTimeout(timeout);
+      if (pending === request) {
+        button.disabled = false;
+        pending = null;
+      }
+    }
+  }
+
+  button.onclick = search;
+  input.oninput = close;
+  box.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Enter" && event.target === input) {
+      event.preventDefault();
+      search();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      input.focus();
+    } else if (!results.hidden && ["ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      const down = event.key === "ArrowDown";
+      const next = down ? event.target.nextElementSibling : event.target.previousElementSibling;
+      if (results.contains(next)) next.focus();
+      else (down ? results.firstElementChild : results.lastElementChild).focus();
+    }
+  });
+  document.addEventListener("pointerdown", event => {
+    if ((pending || !results.hidden) && !box.contains(event.target)) close();
+  });
+  return () => {
+    close();
+    input.value = "";
+  };
+}
+
 export function locationPicker(form) {
   const element = form.querySelector(".map");
   const {lat, lng, zoom, prefix} = element.dataset;
@@ -33,7 +127,13 @@ export function locationPicker(form) {
   const output = form.querySelector("[data-location]");
   let pin;
   let revision = 0;
+  const resetSearch = addressSearch(form.querySelector(".address"), (point, zoom) => {
+    map.setView(point, zoom, {animate: false});
+    select(point);
+    output.textContent = "Проверьте точку. Нажмите на карту, чтобы уточнить место.";
+  });
   function select(point) {
+    resetSearch();
     revision++;
     const {lat, lng} = point.wrap();
     if (pin) pin.setLatLng(point);

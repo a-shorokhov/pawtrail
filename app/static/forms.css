@@ -39,6 +39,27 @@ textarea { resize: vertical; min-height: 5rem }
 [aria-invalid=true], .upload:has([aria-invalid=true]), .species:has([aria-invalid=true]) label { outline: 2px solid var(--error) !important }
 .tip { display: flex; gap: .65rem; align-items: start; font-size: .94rem; color: var(--muted) }
 .tip .icon { margin-top: .1rem }
+.address { position: relative; min-width: 0 }
+.address input[type=search] { padding-right: 3.4rem; min-width: 0; appearance: none }
+.find {
+  position: absolute; top: .25rem; right: .25rem; width: 2.75rem; height: 2.75rem;
+  display: grid; place-items: center; border-radius: .62rem; background: var(--green); color: white;
+  transition: background .2s, transform .2s;
+}
+.find:hover { background: var(--hover) }
+.find:active { transform: scale(.95) }
+.address small:not(:empty) { display: block; margin-top: .35rem }
+.addresses {
+  position: absolute; inset: calc(100% + .35rem) 0 auto; z-index: 2; overflow-y: auto;
+  max-height: min(15rem, 40svh); border: 1px solid var(--line); border-radius: .85rem;
+  background: var(--surface); box-shadow: 0 6px 22px #14383026;
+}
+.addresses button {
+  display: block; width: 100%; padding: .8rem 1rem; text-align: left; font-size: .95rem;
+  overflow-wrap: anywhere; line-height: 1.35;
+}
+.addresses button + button { border-top: 1px solid var(--line) }
+.addresses button:is(:hover, :focus-visible) { background: var(--mint); outline-offset: -3px }
 .map { isolation: isolate; z-index: 0; height: 19rem; border-radius: 1rem; background: #e7e8d9; font-family: inherit }
 .map .leaflet-tile-pane { filter: saturate(.66) }
 .map.leaflet-container:focus-visible { outline: 3px solid var(--green) }
