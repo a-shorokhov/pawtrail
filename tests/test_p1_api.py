@@ -85,3 +85,30 @@ def test_rate_limit(api: TestClient) -> None:
         assert api.post("/listings").status_code == 422
     assert api.post("/listings").status_code == 429
     assert api.get("/health").status_code == 200
+
+
+def test_private_links_and_server_keys(
+    api: TestClient, photo: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    marker = "isolated-test-key"
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", marker)
+    created = api.post(
+        "/listings",
+        data={"species": "cat", "area_lat": 55, "area_lng": 37, "description": "test"},
+        files={"photo": photo},
+    )
+    assert created.status_code == 201
+    links = created.json()
+    private = links["manage_url"]
+    public = links["public_url"]
+    assert api.get("/manage/" + public.split("/")[-1]).status_code == 404
+    assert api.get("/.env").status_code == 404
+    assert api.get("/static/.env").status_code == 404
+    owner = api.get(private)
+    assert owner.status_code == 200
+    for response in (created, owner):
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["referrer-policy"] == "no-referrer"
+    for response in (created, owner, api.get(public), api.get("/openapi.json")):
+        assert marker not in response.text
+    assert private.split("/")[-1] not in api.get(public).text
