@@ -4,6 +4,10 @@
   font-weight: 400 700;
   font-display: swap;
 }
+:root {
+  --mast-height: clamp(4.25rem, 9.5svh, 5rem);
+  scroll-padding-top: var(--mast-height);
+}
 .home {
   --ink: #103c32;
   --green: #0c4839;
@@ -18,7 +22,14 @@
   background: url(paper.svg); z-index: 25; mix-blend-mode: multiply; opacity: .14;
 }
 .home .wrap { width: min(89%, 90rem) }
-.home .mast { height: clamp(5.5rem,7.2vw,7.5rem) }
+.home .mast {
+  position: sticky; top: 0; height: var(--mast-height); width: 100%;
+  padding-inline: max(5.5%, 50% - 45rem);
+  background: #fcf8ebd9;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 #103c3214;
+}
 .home .mast .btn { border-radius: 2rem; background: var(--ink); color: var(--paper); padding-inline: 1.35rem }
 .home .mast .btn:hover { background: var(--hover) }
 .home .mast nav { font-size: 1.04rem; letter-spacing: -.025em }
@@ -26,7 +37,8 @@
 .hero { position: relative; overflow: clip; isolation: isolate }
 .stage {
   display: grid; grid-template-columns: 50% 50%; align-items: center; position: relative;
-  min-height: clamp(40rem,calc(100svh - 8rem),59rem); padding-block: 2.5rem 5.5rem;
+  min-height: min(100svh - var(--mast-height), 59rem);
+  padding-block: min(3svh, 2.5rem) min(10svh, 6rem);
 }
 .route {
   width: 120%; height: 100%; position: absolute; inset: 0 auto auto -10%; z-index: -1;
@@ -36,7 +48,7 @@
 @keyframes draw-route { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
 .intro { position: relative; z-index: 2 }
 .intro h1 {
-  font-size: min(6.47vw,6.56rem); line-height: .99; font-weight: 755; letter-spacing: -.047em;
+  font-size: min(6.47vw, clamp(3.75rem, 10.5svh, 6.56rem)); line-height: .99; font-weight: 755; letter-spacing: -.047em;
   animation: rise .75s var(--ease) both;
 }
 .intro h1 em {
@@ -51,15 +63,15 @@
 @keyframes ink { from { clip-path: inset(-60% 110% -50% -10%) } to { clip-path: inset(-60% -15% -50% -10%) } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px) } }
 .intro p {
-  max-width: 24.7em; margin: clamp(1.9rem,3vw,3rem) 0 0;
-  color: #35534b; font-size: clamp(1.1rem,1.52vw,1.48rem); line-height: 1.44;
+  max-width: 24.7em; margin: clamp(1.6rem, 4.5svh, 3rem) 0 0;
+  color: #35534b; font-size: clamp(1.1rem, min(1.52vw, 2.65svh), 1.48rem); line-height: 1.44;
   letter-spacing: -.024em; text-wrap: balance; animation: rise .65s .16s var(--ease) both;
 }
-.choices { display: flex; gap: .75rem; margin-top: 2rem; animation: rise .65s .24s var(--ease) both }
+.choices { display: flex; gap: .75rem; margin-top: clamp(1.25rem, 3.4svh, 2rem); animation: rise .65s .24s var(--ease) both }
 .choices .btn { padding: .9em 1.32em; min-height: 3.9em; border-radius: 5rem; font-size: min(1.17vw,1.16rem); gap: .6em; letter-spacing: -.02em }
 .choices .btn:first-child { box-shadow: 0 6px 0 #092e26 }
 .choices .outline { border: 2px solid; background: var(--paper) }
-.intro .promise { font-size: .94rem; display: flex; align-items: center; gap: .4rem; margin: 1.45rem 0 0 .25rem; animation-delay: .32s }
+.intro .promise { font-size: .94rem; display: flex; align-items: center; gap: .4rem; margin: clamp(1.1rem, 2.6svh, 1.45rem) 0 0 .25rem; animation-delay: .32s }
 .promise .icon { width: 1.1em }
 .art {
   position: relative; width: 109%; margin-left: -6%; aspect-ratio: 68/66;
@@ -138,12 +150,16 @@ details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch
 .closing a:not(.brand) .icon { transform: rotate(-40deg); transition: transform .3s }
 .closing a:hover .icon { transform: rotate(-40deg) translateX(.2em) }
 .closing .brand { margin-right: auto }
+/* Leave the bottom arc below the copy and the paw tips on short laptop screens. */
+@media (min-width: 901px) {
+  .art { width: min(109%, max(32rem, 78svh)); justify-self: center; margin-left: -3% }
+}
 @media (max-width: 1100px) and (min-width: 901px) {
   .choices .btn { font-size: 1.28vw; padding-inline: .85em }
-  .stage { min-height: 37rem }
 }
 @media (max-width: 900px) {
-  .home .mast { height: 4.8rem }
+  :root { --mast-height: 4rem }
+  .home .mast nav.open { width: 90% }
   .home .mast .btn { padding-inline: .85rem }
   .home .brand { font-size: 1.25rem }
   .stage { min-height: 35rem; padding-block: 2rem 4rem }
@@ -156,7 +172,8 @@ details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch
   .closing .wrap { gap: 1.35rem; padding: 2rem 0 }
 }
 @media (max-width: 720px) {
-  .home .wrap { width: 90% }
+  .home .wrap:not(.mast) { width: 90% }
+  .home .mast { padding-inline: 5% }
   .stage { display: flex; flex-direction: column; padding: 1rem 0 3rem }
   .intro { display: contents }
   .intro h1 { order: 1; align-self: center; text-align: center; font-size: min(10.55vw,3.25rem); max-width: 9em; line-height: 1.14 }
