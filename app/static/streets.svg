@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="800" viewBox="0 0 1440 800" fill="none">
+ <defs>
+  <pattern id="grid" width="215" height="188" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+   <path fill="#eee9dc" d="M0 0h215v188H0z"/>
+   <path stroke="#fffdf8" stroke-width="7" d="M0 48H215M0 130H215M90 0v48M55 48v82m98-82v140M0 0h215v188H0Z"/>
+   <path stroke="#fffdf8" stroke-width="2" d="M0 104h55m99-18h60M79 130v58M29 0v48M157 1v47M90 70h38v38H90z"/>
+   <path fill="#dce8ce" d="M5 53h44v46H5zM158 135h52v48h-52z"/>
+  </pattern>
+  <pattern id="district" href="#grid" patternTransform="rotate(29)"/>
+  <path id="roads" d="M-50 610 420 393 770 120 1264 408 1490 562M-15 245 440 15M62-30 252 380 497 850M835 836 1034 328 1187-36M1084 836l408-700M-34 773 270 615Q386 540 580 608T1020 610L1459 378M997 35 1470 294M270 615 300 792"/>
+ </defs>
+ <path fill="url(#grid)" d="M0 0h1440v800H0Z"/>
+ <path fill="url(#district)" d="M640 0h800v800H640Z"/>
+ <path fill="#c6dfbe" d="M-80 80 38 15l41 100-23 84-80 32zM1204 198 1276 78l109 60-67 125Z M1058 603l152-79 32 41-82 143-132-70ZM92 753l131-62 53 130H109Z"/>
+ <path stroke="#c7e0e0" stroke-width="46" d="M-40 370Q126 283 186 386T419 492Q594 460 756 627T1079 791Q1222 766 1306 700T1519 685"/>
+ <use href="#roads" stroke="#dedaca" stroke-width="18"/>
+ <use href="#roads" stroke="#fffef9" stroke-width="15"/>
+</svg>

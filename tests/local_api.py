@@ -1,5 +1,6 @@
 """Local API exercise only. Nothing here is loaded by the production entry point."""
 
+import argparse
 import json
 from datetime import datetime
 from threading import Lock
@@ -105,7 +106,9 @@ def main() -> None:
 
     db = memory_db({k: [] for k in ("listings", "sightings", "match_suggestions", "events")})
     app.dependency_overrides[get_db] = lambda: db
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    parser = argparse.ArgumentParser(description="Локальный стенд с данными в памяти")
+    parser.add_argument("--port", type=int, default=8000)
+    uvicorn.run(app, host="127.0.0.1", port=parser.parse_args().port)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+{% extends "map_page.html" %}
+{% block title %}{{ message }} · Где видели питомца{% endblock %}
+{% block panel %}
+<section class="notice panel">
+  {{ icon("search") }}
+  <h1>{{ message }}</h1>
+  <p>Проверьте, что ссылка скопирована целиком.</p>
+  <a class="btn" href="/">На главную</a>
+</section>
+{% endblock %}

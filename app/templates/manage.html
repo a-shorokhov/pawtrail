@@ -1,0 +1,87 @@
+{% extends "map_page.html" %}
+{% import "fields.html" as fields with context %}
+{% block title %}Моя карта · Где видели питомца{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="/static/manage.css">{% endblock %}
+{% block shortcut %}
+<a class="btn outline compact" href="/p/{{ listing.public_slug }}">Объявление {{ icon("arrow") }}</a>
+{% endblock %}
+{% block panel %}
+{% set active = listing.status == 'active' %}
+<div class="row heading">
+  <div class="pet">
+    {% if active %}<img src="/p/{{ listing.public_slug }}/photo" alt="Фото питомца">{% endif %}
+    <div>
+      <small>{{ icon("lock") }}Личная карта</small>
+      <h1>{{ listing.title or ('Кошка' if listing.species == 'cat' else 'Собака') }}</h1>
+    </div>
+  </div>
+  {% if active %}
+  <div class="row toolbar">
+    <button class="btn compact" id="share">{{ icon("copy") }}<span aria-live="polite">Ссылка для чатов</span></button>
+    <button class="btn compact outline" data-dialog="finish">{{ icon("check") }}Питомец найден</button>
+    <input id="public" class="sr" readonly aria-label="Ссылка на объявление" value="/p/{{ listing.public_slug }}">
+  </div>
+  {% else %}<strong>Питомец найден, сбор наблюдений закрыт</strong>{% endif %}
+</div>
+<div class="dashboard">
+  <div class="overview">
+    {{ fields.map_widget("Место пропажи и отметки очевидцев", lat=listing.area_lat, lng=listing.area_lng, zoom=15, picker=false) }}
+    <div class="legend">
+      <span>Место пропажи</span><span>По объявлению</span><span>По фото</span>
+    </div>
+  </div>
+  <section class="feed">
+    <div class="row">
+      <h2>Отклики <small>{{ timeline|length }}</small></h2>
+      <button class="plain" id="reload">{{ icon("refresh") }}Обновить</button>
+    </div>
+    {% for item in timeline %}
+    <article class="entry {{ 'suggestion' if item.match_id else 'direct' }}" data-lat="{{ item.lat }}" data-lng="{{ item.lng }}">
+      <div class="info {% if item.match_id %}suggestion{% endif %}">
+        <h3><span>{{ loop.index }}</span>{{ 'Возможное совпадение' if item.match_id else 'По объявлению' }}</h3>
+        <time datetime="{{ item.seen_at }}">{{ item.seen_at }}</time>{% if item.seen_at_approx %} (примерно){% endif %}
+        {% if item.has_photo %}
+          <button class="thumb" aria-label="Увеличить фото"><img loading="lazy" src="{{ request.url.path }}/sightings/{{ item.id }}/photo" alt="Фото очевидца"></button>
+        {% endif %}
+        {% if item.location_note %}<p><strong>{{ item.location_note }}</strong></p>{% endif %}
+        {% if item.comment %}<p>{{ item.comment }}</p>{% endif %}
+        {% if item.contact %}<p>Для связи — {{ item.contact }}</p>{% endif %}
+      </div>
+      <button class="plain point">{{ icon('pin') }}Показать на карте</button>
+      {% if item.match_id %}
+      <div class="verdict" data-match="{{ item.match_id }}">
+        {% for value, label in [('possible','Похоже на моего'),('not_mine','Не мой')] %}
+          <button class="btn compact outline" aria-pressed="{{ 'true' if item.verdict == value else 'false' }}" value="{{ value }}">{{ label }}</button>
+        {% endfor %}
+        <small aria-live="polite">{% if item.verdict != 'pending' %}Оценка сохранена{% else %}Проверьте фото. Оценка не закрывает поиск.{% endif %}</small>
+        <div role="alert"></div>
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="empty">
+      {{ icon("map") }}
+      <h3>Откликов пока нет</h3>
+      {% if active %}<p>Поделитесь объявлением в районном чате. Обновите карту, чтобы увидеть новые отметки.</p>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+</div>
+<dialog id="photo-dialog" aria-label="Фото очевидца">
+  <button class="plain dismiss" aria-label="Закрыть">{{ icon("close") }}</button>
+  <img alt="Фото очевидца">
+</dialog>
+{% if active %}
+<dialog id="finish" aria-labelledby="confirm-title">
+  <button class="plain dismiss" aria-label="Отмена">{{ icon("close") }}</button>
+  <h2 id="confirm-title">Закрыть поиск?</h2>
+  <p>В объявлении появится отметка «Питомец найден». Новые сообщения и подбор по фото остановятся. Отменить это действие нельзя.</p>
+  <div role="alert"></div>
+  <div class="row">
+    <button class="btn outline" autofocus id="cancel">Отмена</button>
+    <button class="btn" id="close-search">Да, закрыть</button>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/manage.js"></script>{% endblock %}

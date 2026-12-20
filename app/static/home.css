@@ -1,0 +1,203 @@
+@font-face {
+  font-family: Caveat;
+  src: url(/static/vendor/caveat/Caveat.ttf);
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --mast-height: clamp(4.25rem, 9.5svh, 5rem);
+  scroll-padding-top: var(--mast-height);
+}
+.home {
+  --ink: #103c32;
+  --green: #0c4839;
+  --paper: #fcf8eb;
+  --accent: #f05325;
+  --lime: #def77b;
+  background: var(--paper);
+  isolation: isolate;
+}
+.home::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: url(paper.svg); z-index: 25; mix-blend-mode: multiply; opacity: .14;
+}
+.home .wrap { width: min(89%, 90rem) }
+.home .mast {
+  position: sticky; top: 0; height: var(--mast-height); width: 100%;
+  padding-inline: max(5.5%, 50% - 45rem);
+  background: #fcf8ebd9;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 #103c3214;
+}
+.home .mast .btn { border-radius: 2rem; background: var(--ink); color: var(--paper); padding-inline: 1.35rem }
+.home .mast .btn:hover { background: var(--hover) }
+.home .mast nav { font-size: 1.04rem; letter-spacing: -.025em }
+.home .brand { font-size: 1.85rem; font-weight: 790; letter-spacing: -.065em }
+.hero { position: relative; overflow: clip; isolation: isolate }
+.stage {
+  display: grid; grid-template-columns: 50% 50%; align-items: center; position: relative;
+  min-height: min(100svh - var(--mast-height), 59rem);
+  padding-block: min(3svh, 2.5rem) min(10svh, 6rem);
+}
+.route {
+  width: 120%; height: 100%; position: absolute; inset: 0 auto auto -10%; z-index: -1;
+  stroke: var(--accent); stroke-width: 2.25; fill: none; stroke-linecap: round; opacity: .8;
+}
+.route mask path { animation: draw-route 2.8s cubic-bezier(.3,.22,.7,.78) both }
+@keyframes draw-route { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+.intro { position: relative; z-index: 2 }
+.intro h1 {
+  font-size: min(6.47vw, clamp(3.75rem, 10.5svh, 6.56rem)); line-height: .99; font-weight: 755; letter-spacing: -.047em;
+  animation: rise .75s var(--ease) both;
+}
+.intro h1 em {
+  display: inline-block; font: 700 1.55em/.76 Caveat,cursive; color: var(--accent);
+  position: relative; letter-spacing: -.06em; transform: rotate(-6deg);
+  margin: -.015em 0 .11em -.035em; animation: ink .65s .22s var(--ease) both;
+}
+.intro h1 svg, #faq h2 svg {
+  position: absolute; width: 104%; bottom: -.21em; left: 3%; height: .19em; fill: currentColor;
+  animation: ink .55s .65s var(--ease) both;
+}
+@keyframes ink { from { clip-path: inset(-60% 110% -50% -10%) } to { clip-path: inset(-60% -15% -50% -10%) } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) } }
+.intro p {
+  max-width: 24.7em; margin: clamp(1.6rem, 4.5svh, 3rem) 0 0;
+  color: #35534b; font-size: clamp(1.1rem, min(1.52vw, 2.65svh), 1.48rem); line-height: 1.44;
+  letter-spacing: -.024em; text-wrap: balance; animation: rise .65s .16s var(--ease) both;
+}
+.choices { display: flex; gap: .75rem; margin-top: clamp(1.25rem, 3.4svh, 2rem); animation: rise .65s .24s var(--ease) both }
+.choices .btn { padding: .9em 1.32em; min-height: 3.9em; border-radius: 5rem; font-size: min(1.17vw,1.16rem); gap: .6em; letter-spacing: -.02em }
+.choices .btn:first-child { box-shadow: 0 6px 0 #092e26 }
+.choices .outline { border: 2px solid; background: var(--paper) }
+.intro .promise { font-size: .94rem; display: flex; align-items: center; gap: .4rem; margin: clamp(1.1rem, 2.6svh, 1.45rem) 0 0 .25rem; animation-delay: .32s }
+.promise .icon { width: 1.1em }
+.art {
+  position: relative; width: 109%; margin-left: -6%; aspect-ratio: 68/66;
+  isolation: isolate; user-select: none;
+}
+.sun {
+  position: absolute; inset: 9% 4% 2% 5%; border-radius: 50%; overflow: hidden;
+  background: #ff7035; transform: rotate(-12deg) translateZ(0); pointer-events: none; isolation: isolate;
+  animation: unfurl .92s var(--ease) both;
+}
+.sun::before, .sun::after { content: ""; position: absolute; inset: 0 }
+.sun::before { inset: -18px; background: url(atlas.svg) 79% 50%/auto 115%; mix-blend-mode: luminosity; opacity: .39 }
+.sun::after { background: url(paper.svg); mix-blend-mode: multiply; opacity: .48 }
+@keyframes unfurl { from { opacity: .15; scale: .76; rotate: -9deg } }
+/* The pointer stays on the original silhouette while the sticker moves. */
+.portrait { position: absolute; pointer-events: none }
+.silhouette { pointer-events: fill }
+.sticker { transform-origin: 50% 91%; transform-box: fill-box }
+.portrait svg { overflow: visible; display: block; width: 100%; filter: drop-shadow(0 3px 1px #4421081c) drop-shadow(3px 11px 9px #50261138) }
+.cut { fill: white; stroke: white; stroke-width: 25; stroke-linejoin: round }
+.richie {
+  top: -1%; left: 5%; width: 72%; rotate: -9deg; z-index: 1;
+  animation: arrive .85s .1s var(--ease) both;
+}
+.luna {
+  bottom: -3%; right: 0; width: 51%; rotate: 8deg; z-index: 2;
+  animation: arrive .8s .26s var(--ease) both;
+}
+@keyframes arrive { from { opacity: 0; translate: 0 8%; scale: .93; rotate: 0deg } }
+.luna svg { transform: scaleX(-1) }
+.marks { position: absolute; inset: 0; z-index: 3; width: 100%; pointer-events: none }
+.rays { animation: pop .52s .84s var(--ease) both; transform-origin: 123px 181px }
+.love { stroke-dasharray: 1; animation: draw-route .7s 1.05s both }
+@keyframes pop { from { opacity: 0; scale: .2 } 70% { scale: 1.1 } }
+.stamp {
+  display: grid; place-items: center; width: 20%; aspect-ratio: 1;
+  position: absolute; left: 6%; bottom: 4%; z-index: 4; color: var(--ink);
+  background: var(--lime); border-radius: 50%; rotate: -15deg;
+  box-shadow: 1px 3px 2px #17271026, 4px 8px 18px #3e370d26;
+  animation: pop .62s .62s var(--ease) both; transition: rotate .55s var(--ease);
+}
+.stamp svg:first-child { width: 100%; fill: currentColor; font: 700 10.1px Onest; letter-spacing: .9px }
+.stamp .icon { position: absolute; width: 44%; height: 44%; rotate: 15deg; transition: translate .3s var(--ease) }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stamp:hover { rotate: 0deg }
+  .stamp:hover .icon { translate: 0 6% }
+  .choices .btn:hover .icon { animation: hop .44s var(--ease) }
+  .sticker { transition: transform .48s var(--ease), translate .56s var(--ease) }
+  .richie:hover .sticker { transform: rotate(-2deg) translateY(-1.5%) }
+  .luna:hover .sticker { transform: rotate(-3deg) translateY(-2%) }
+  .richie .sticker { translate: calc(var(--x,0) * -6px) calc(var(--y,0) * -4px) }
+  .luna .sticker { translate: calc(var(--x,0) * -9px) calc(var(--y,0) * 6px) }
+  .love { transform-origin: 510px 100px; transition: scale .36s var(--ease) }
+  .rays { transition: translate .36s var(--ease) }
+  .art:has(.luna:hover) .love { scale: 1.14 }
+  .art:has(.richie:hover) .rays { translate: -5px -5px }
+}
+@keyframes hop { 45% { transform: translateY(-4px) } }
+.split {
+  display: grid; grid-template-columns: 37% 1fr; gap: 8%; padding-block: clamp(4rem,9vw,10rem);
+}
+#faq h2 em { position: relative; display: block; width: fit-content; color: var(--accent); font: 700 1.2em/.85 Caveat,cursive; transform: rotate(-5deg); letter-spacing: -.045em }
+#faq h2 svg { bottom: -.31em; animation-delay: .08s }
+#faq em.pending svg { opacity: 0; animation: none }
+details { border-bottom: 1px solid #14383040 }
+details:first-child { border-top: 1px solid #14383040 }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.45rem 0; font-size: clamp(1.12rem,1.55vw,1.55rem); font-weight: 580; letter-spacing: -.035em; list-style: none }
+summary::-webkit-details-marker { display:none }
+summary::after { content: "+"; transition: transform .26s, background-color .26s; font-size: 1.5rem; font-weight: 420; flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50% }
+summary:hover::after { background-color: var(--lime) }
+details[open] summary::after { transform: rotate(45deg); background: var(--ink); color: white }
+details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch; color: #38564d; animation: rise .32s var(--ease) }
+.closing { background: var(--ink); color: var(--paper) }
+.closing .plain { color: inherit }
+.closing :is(a, button):hover { color: var(--lime) }
+.closing .wrap, .closing a { display: flex; align-items: center; gap: .5rem; text-decoration: none }
+.closing .wrap { flex-wrap: wrap; gap: 2.25rem; padding: 3.2rem 0; font-weight: 600 }
+.closing a:not(.brand) .icon { transform: rotate(-40deg); transition: transform .3s }
+.closing a:hover .icon { transform: rotate(-40deg) translateX(.2em) }
+.closing .brand { margin-right: auto }
+/* Leave the bottom arc below the copy and the paw tips on short laptop screens. */
+@media (min-width: 901px) {
+  .art { width: min(109%, max(32rem, 78svh)); justify-self: center; margin-left: -3% }
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .choices .btn { font-size: 1.28vw; padding-inline: .85em }
+}
+@media (max-width: 900px) {
+  :root { --mast-height: 4rem }
+  .home .mast nav.open { width: 90% }
+  .home .mast .btn { padding-inline: .85rem }
+  .home .brand { font-size: 1.25rem }
+  .stage { min-height: 35rem; padding-block: 2rem 4rem }
+  .choices { display: grid; width: min(100%,20rem); margin-top: 1.5rem }
+  .choices .btn { font-size: 1rem; min-height: 3.4rem }
+  .intro p { font-size: 1rem }
+  .route { height: 86%; top: 10% }
+  .split { grid-template-columns: 1fr; gap: 2rem }
+  #faq h2 em { display: inline-block; margin-bottom: .28em }
+  .closing .wrap { gap: 1.35rem; padding: 2rem 0 }
+}
+@media (max-width: 720px) {
+  .home .wrap:not(.mast) { width: 90% }
+  .home .mast { padding-inline: 5% }
+  .stage { display: flex; flex-direction: column; padding: 1rem 0 3rem }
+  .intro { display: contents }
+  .intro h1 { order: 1; align-self: center; text-align: center; font-size: min(10.55vw,3.25rem); max-width: 9em; line-height: 1.14 }
+  .intro h1 br { display: none }
+  .intro h1 em { font-size: 1.32em; margin: 0 0 .18em .02em }
+  .art { order: 2; width: min(79vw, 21rem); margin: 1rem 0 .6rem }
+  .intro p { order: 3; margin-top: 1rem; text-align: center; text-wrap: balance }
+  .choices { order: 4; margin-top: 1.3rem; width: min(100%,23rem) }
+  .intro .promise { order: 5; margin-top: 1.3rem; font-size: .86rem }
+  .route { width: 165%; height: 51%; top: 12%; left: -33% }
+  .closing .wrap { align-items: start; flex-direction: column }
+}
+@media (max-width: 370px) {
+  .home .brand { font-size: 1.1rem }
+  .choices .btn { font-size: .9rem }
+}
+@media (max-width: 720px) and (max-height: 800px) {
+  .stage { padding-block: .45rem 2rem }
+  .art { width: min(76vw, 36svh); margin: .7rem 0 .4rem }
+  .intro h1 { font-size: min(10vw,6.35svh) }
+  .intro p { margin-top: .8rem; font-size: .96rem }
+  .choices { margin-top: .95rem }
+  .choices .btn { min-height: 3.2rem }
+  .route { top: 10%; height: 50% }
+}

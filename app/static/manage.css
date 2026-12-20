@@ -1,0 +1,60 @@
+.sheet { width: min(91%,82rem) }
+.heading { gap: 1.5rem; margin-bottom: 2rem }
+.pet, .pet small, .legend, .legend span, .entry h3, .info h3 { display: flex; align-items: center; gap: .55rem }
+.pet { gap: 1rem; min-width: 0 }
+.pet > img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 1rem }
+.pet h1 { margin-top: .2rem; font-size: clamp(2rem,4vw,3rem) }
+.toolbar { position: relative; justify-content: start }
+#public:focus { position: static; clip-path: none; height: auto }
+.dashboard { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3%; align-items: start }
+.overview { position: sticky; top: 1rem; min-width: 0 }
+.overview .map { height: clamp(24rem,62svh,48rem); border: 1px solid var(--line); border-radius: 1.5rem }
+.overview #map-hint { display: none }
+.legend { flex-wrap: wrap; font-size: .9rem; gap: .6rem 1.2rem }
+.legend span::before { content: ""; width: .75rem; height: .75rem; background: var(--orange); border-radius: 50% }
+.legend span:nth-child(2)::before, .map-pin.direct, .info h3 span { background: var(--green) }
+.legend span:nth-child(3)::before, .map-pin.suggestion, .info.suggestion h3 span { background: #475eb0 }
+.feed { min-width: 0 }
+.feed h2 { font-size: 1.8rem }
+.feed h2 small { font-size: 1.2rem }
+.entry, .empty { margin-top: 1rem; padding: 1.2rem; border-radius: 1.25rem; background: var(--surface); border: 1px solid var(--line); transition: border-color .2s }
+.entry.current { border-color: var(--green) }
+.info { display: flow-root; overflow-wrap: anywhere; font-size: .95rem }
+.info h3 { font-size: 1.12rem; margin-bottom: .5rem; letter-spacing: -.025em }
+.info h3 span { flex: none; display: grid; place-items: center; font-size: .9rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: white }
+.info p, .map .info p { margin: .55rem 0 0; white-space: pre-wrap }
+.info time { color: var(--muted) }
+.thumb { float: right; clear: both; margin-left: .5rem; border-radius: .55rem; overflow: hidden }
+.thumb img { width: 5.25rem; height: 5.25rem; display: block; object-fit: cover; transition: transform .3s }
+@media (hover: hover) {
+  .entry:is(:hover, .highlight) { border-color: var(--green) }
+  .map-pin { transition: box-shadow .25s var(--ease) }
+  .map-pin:is(:hover, .highlight) { box-shadow: 0 0 0 6px #ffffffac, 0 3px 14px #14383080 }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .thumb:hover img { transform: scale(1.07) }
+  .map-pin span, .entry h3 span { transition: transform .24s var(--ease) }
+  .map-pin:is(:hover, .highlight) span, .entry.highlight h3 span { transform: scale(1.18) }
+}
+.point { font-size: .92rem }
+.verdict { padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem }
+.verdict .btn { flex: auto; padding: .5rem; font-size: .9rem }
+.verdict [aria-pressed=true] { color: white; background: var(--green) }
+.verdict small { width: 100% }
+.empty { padding-block: 3rem; text-align: center }
+.empty .icon { width: 2.5rem; height: 2.5rem; margin-bottom: 1rem; color: var(--orange) }
+.empty p { color: var(--muted); max-width: 23rem; margin: .85rem auto 0 }
+#photo-dialog { width: fit-content; padding: .75rem }
+#photo-dialog img { max-width: 100%; max-height: 80svh; border-radius: .85rem; display: block }
+#photo-dialog .dismiss { background: white; border-radius: 50%; right: 1.25rem; top: 1.25rem }
+@media (max-width: 900px) {
+  .dashboard { display: block }
+  .overview { position: static; margin-bottom: 1rem }
+  .overview .map { height: 43svh; min-height: 18rem }
+  .legend { font-size: .78rem; gap: .45rem .7rem }
+  .legend span { gap: .25rem }
+  .heading { margin-bottom: 1rem; gap: 1rem }
+  .toolbar { width: 100%; gap: .5rem }
+  .toolbar .btn { font-size: .86rem; padding-inline: .5rem; flex: 1 }
+  .pet > img { width: 4rem; height: 4rem }
+}

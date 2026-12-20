@@ -1,0 +1,152 @@
+.workspace { background: var(--paper); min-height: 100svh; padding-bottom: 4rem }
+.workspace::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 38rem; background: url(streets.svg) center/cover; mask-image: linear-gradient(#0003,transparent) }
+.sheet { width: min(91%,68rem); margin: clamp(1.25rem,3vw,3rem) auto; animation: enter .4s var(--ease) }
+.back, .share a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; text-decoration: none }
+.back { color: var(--muted); margin-bottom: 1.25rem; font-size: .925rem }
+.back:hover, .share a:hover { text-decoration: underline }
+.lead { color: var(--muted); font-size: 1.1rem; margin: .85rem 0 2rem; max-width: 48em }
+.panel { padding: clamp(1.25rem,3vw,2.6rem); background: var(--surface); border-radius: 1.65rem; border: 1px solid #e6e5db; box-shadow: 0 10px 24px #42321f08; animation: enter .45s var(--ease) }
+.columns { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(1.5rem,4vw,4rem) }
+.stack { display: flex; flex-direction: column; min-width: 0; gap: 1.25rem }
+.stack > [type=submit] { margin-top: auto }
+.row { display: flex; align-items: center; justify-content: space-between; gap: .65rem; flex-wrap: wrap }
+.field { display: grid; gap: .55rem; margin: 0; border: 0; padding: 0; min-width: 0 }
+legend { padding: 0; margin-bottom: .6rem }
+legend, label, strong { font-weight: 630 }
+small { font-weight: 450; color: var(--muted); font-size: .9rem }
+textarea { resize: vertical; min-height: 5rem }
+.species { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem }
+.species label, .upload { position: relative; display: flex; align-items: center; cursor: pointer; border: 1px solid #aebfb4; border-radius: .8rem; transition: background .2s, border-color .2s }
+.species label { padding: .6rem; font-weight: 550 }
+.species img { object-fit: cover; border-radius: 50% }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .species img, .upload .icon, .upload img { transition: transform .32s var(--ease); pointer-events: none }
+  .species label:hover img, .upload:hover img { transform: scale(1.1) rotate(-5deg) }
+  .upload:hover .icon { transform: translateY(-2px) rotate(8deg) }
+}
+.species .icon { display: none; margin-left: auto }
+.species :checked ~ .icon { display: block }
+.species label:has(:checked), .species label:hover, .upload:hover { background: var(--mint); border-color: var(--green) }
+.species label:has(:checked) { box-shadow: inset 0 0 0 1px var(--green) }
+.upload { padding: 1.5rem .75rem; background: var(--paper); justify-content: center; border-style: dashed; gap: 1rem; font-weight: 400 }
+.upload small { display: block; margin-top: .2rem; font-size: .84rem }
+.upload .icon { width: 1.8rem; height: 1.8rem }
+.upload img { border-radius: .5rem; width: 4rem; height: 4rem; object-fit: cover }
+.upload:focus-within, .species label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px }
+.upload input, .species input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; margin: 0 }
+.remove, [data-locate] { font-size: .92rem; gap: .3rem }
+.remove { min-height: 1.75rem }
+[aria-invalid=true], .upload:has([aria-invalid=true]), .species:has([aria-invalid=true]) label { outline: 2px solid var(--error) !important }
+.tip { display: flex; gap: .65rem; align-items: start; font-size: .94rem; color: var(--muted) }
+.tip .icon { margin-top: .1rem }
+.address { position: relative; min-width: 0 }
+.address input[type=search] { padding-right: 3.4rem; min-width: 0; appearance: none }
+.find {
+  position: absolute; top: .25rem; right: .25rem; width: 2.75rem; height: 2.75rem;
+  display: grid; place-items: center; border-radius: .62rem; background: var(--green); color: white;
+  transition: background .2s, transform .2s;
+}
+.find:hover { background: var(--hover) }
+.find:active { transform: scale(.95) }
+.address small:not(:empty) { display: block; margin-top: .35rem }
+.addresses {
+  position: absolute; inset: calc(100% + .35rem) 0 auto; z-index: 2; overflow-y: auto;
+  max-height: min(15rem, 40svh); border: 1px solid var(--line); border-radius: .85rem;
+  background: var(--surface); box-shadow: 0 6px 22px #14383026;
+}
+.addresses button {
+  display: block; width: 100%; padding: .8rem 1rem; text-align: left; font-size: .95rem;
+  overflow-wrap: anywhere; line-height: 1.35;
+}
+.addresses button + button { border-top: 1px solid var(--line) }
+.addresses button:is(:hover, :focus-visible) { background: var(--mint); outline-offset: -3px }
+.map { isolation: isolate; z-index: 0; height: 19rem; border-radius: 1rem; background: #e7e8d9; font-family: inherit }
+.map .leaflet-tile-pane { filter: saturate(.66) }
+.map.leaflet-container:focus-visible { outline: 3px solid var(--green) }
+.map:focus-visible::after { position: absolute; content: "+"; font-size: 2rem; left: 50%; top: 50%; translate: -50% -50%; z-index: 500; pointer-events: none }
+.map-pin { background: var(--orange); border-radius: 50%; display: grid; place-items: center; box-shadow: 0 2px 6px #11282155; border: 2px solid white; color: white; font: 700 14px Onest,sans-serif }
+.map-pin::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top: 8px solid white }
+.map-pin span:empty { background: white; width: 10px; height: 10px; border-radius: 50% }
+.map-pin.place { animation: drop .4s var(--ease) }
+@keyframes drop { from { translate: 0 -12px; opacity: 0 } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.notice { max-width: 39rem; margin: 0 auto; text-align: center }
+.notice > .icon { padding: .9rem; width: 4rem; height: 4rem; border-radius: 50%; background: var(--mint); color: var(--green); margin-bottom: .75rem }
+.notice h1 { font-size: clamp(1.85rem,3.8vw,2.6rem); outline: none }
+.notice p { color: var(--muted); margin: .8rem 0 1.35rem }
+.notice .btn { margin-top: 1rem }
+.share { text-align: left; padding: 1.25rem; border-radius: 1rem }
+.share.manage { background: var(--mint) }
+.share.public { margin-top: .6rem; border: 1px solid var(--line) }
+.share h2 { display: flex; align-items: center; font-size: 1.35rem; gap: .5rem; letter-spacing: -.025em }
+.share p { margin: .65rem 0; font-size: .95rem }
+.share .row { margin-top: 1rem }
+.share .btn { margin: 0 }
+@media (max-width: 800px) {
+  .sheet { max-width: 36rem }
+  .columns { grid-template-columns: minmax(0,1fr) }
+  .panel { padding: 1.25rem; border-radius: 1.25rem }
+  .map { height: 15rem }
+  .lead { font-size: 1rem; margin-bottom: 1.5rem }
+  .share { padding: 1rem }
+}
+@media (max-width: 440px) {
+  .species img { width: 28px; height: 28px }
+  .species label { gap: .35rem; font-size: .92rem; padding: .5rem .4rem }
+  .species { gap: .5rem }
+  .species :checked ~ .icon { display: none }
+  .share .row { justify-content: center }
+  .field .row { gap: .2rem; font-size: .93rem }
+  .upload { gap: .5rem }
+  .upload small { font-size: .75rem }
+}
+@media (min-width: 801px) and (max-height: 950px) {
+  .workspace .mast { height: 5rem }
+  .sheet { margin-block: 1rem }
+  .sheet h1 { font-size: 2.8rem }
+  .panel { padding: 1.65rem 2rem }
+  .back { margin-bottom: .75rem }
+  .lead { margin: .5rem 0 1.25rem }
+  .stack { gap: 1rem }
+  .map { height: 15rem }
+}
+.cover { width: 100%; max-height: 65svh; align-self: center; object-fit: contain; border-radius: 1rem; background: var(--paper) }
+.description { font-size: 1.15rem; overflow-wrap: anywhere; white-space: pre-line }
+#listing .btn { margin-top: auto }
+#listing .map { height: 14rem }
+#direct h1:focus { outline: none }
+.sighting .map { height: 14rem }
+#direct .map { height: 18rem }
+.quick, .times { display: grid; gap: .5rem; grid-template-columns: repeat(3,1fr) }
+.quick button { padding: .5rem .3rem; min-height: 44px; border: 1px solid var(--line); font-size: .94rem; font-weight: 560; border-radius: .75rem; transition: background .2s }
+.quick button:hover, .quick [aria-pressed=true] { background: var(--mint); border-color: var(--green) }
+.times { grid-template-columns: 1.35fr 1fr; margin-top: .25rem }
+.times label { min-width: 0 }
+.times input[type] { min-height: 3.2rem; padding: .6rem; appearance: none }
+.approx { display: flex; align-items: center; font-weight: 450; cursor: pointer; min-height: 44px }
+.approx input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--green) }
+.extras { padding: .65rem 0; border-block: 1px solid var(--line) }
+.extras summary { padding-block: .4rem; cursor: pointer; font-weight: 620 }
+.extras label { margin: 1rem 0 .4rem; animation: enter .28s var(--ease) }
+@media (max-width: 800px) {
+  #listing .cover { max-height: 34svh }
+  #listing .map { height: 10rem }
+  #listing .stack, .sighting .stack, .sighting, #listing { gap: .9rem }
+  #direct .map, .sighting .map { height: 12rem }
+  .quick button { font-size: .84rem }
+  .sighting .upload { padding-block: .75rem }
+  .times input[type] { padding-inline: .35rem; font-size: .95rem }
+  .sighting .tip { font-size: .86rem }
+}
+#direct h1 { margin-bottom: 1.25rem }
+@media (max-width: 800px) {
+  #direct .back { margin: 0 }
+  #direct h1 { margin-bottom: .75rem; font-size: 1.75rem }
+  #direct .panel { padding: .8rem 1rem }
+  #direct .stack, #direct .sighting { gap: .65rem }
+  #direct .map { height: clamp(9rem,20svh,12rem) }
+  #direct .tip { display: none }
+  #direct .extras { padding-block: .35rem }
+  #direct .extras summary { font-size: .92rem }
+  #direct .extras small { display: block }
+}

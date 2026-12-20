@@ -1,0 +1,42 @@
+<div class="art">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="portrait richie">
+    <svg viewBox="176 83 640 801" role="img" aria-label="Ричи, белая собака с коричневыми ушами">
+      <defs>
+        <path id="richie-edge" d="M294 844 265 819 267 782 241 767 252 727 228 709 267 667 236 637 264 607 276 574 243 558 257 523 294 500 269 454 304 446 282 412 301 401Q273 362 281 303L313 296 360 281 405 235 442 220 466 255 550 252 543 219Q602 189 624 122Q709 166 704 233L702 266 712 315 701 353 680 388 689 432 679 481 730 522 748 558 776 595 789 699 784 799 735 821 680 818 647 843 561 837 517 854 418 839Z"/>
+        <clipPath id="dog-crop"><use href="#richie-edge"/></clipPath>
+      </defs>
+      <g class="sticker">
+        <use href="#richie-edge" class="cut"/>
+        <image href="/static/photos/dog.webp" width="800" height="860" clip-path="url(#dog-crop)"/>
+      </g>
+      <use class="silhouette" href="#richie-edge" fill="transparent"/>
+    </svg>
+  </div>
+  <div class="portrait luna">
+    <svg viewBox="44 64 625 832" role="img" aria-label="Рыжая кошка Луна смотрит на Ричи">
+      <defs>
+        <path id="luna-edge" d="M99 270Q122 241 202 268L232 256 265 224 256 105 316 166 351 207 414 228 447 264 473 334 494 408 541 447 547 513 571 593 613 695 603 749Q657 871 526 848L494 829 475 753 389 747Q406 841 329 837L274 835 255 809 255 781 208 762 202 692 226 634 204 529 198 477 216 438 185 366Q118 322 99 270Z"/>
+        <clipPath id="cat-crop"><use href="#luna-edge"/></clipPath>
+      </defs>
+      <g class="sticker">
+        <use href="#luna-edge" class="cut"/>
+        <image href="/static/photos/cat.webp" width="800" height="860" clip-path="url(#cat-crop)"/>
+      </g>
+      <use class="silhouette" href="#luna-edge" fill="transparent"/>
+    </svg>
+  </div>
+  <svg class="marks" viewBox="0 0 680 660" fill="none" aria-hidden="true">
+    <g class="rays" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+      <path d="M64 166 31 154M84 144 47 103M112 127 103 91"/>
+    </g>
+    <path class="love" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" pathLength="1" d="M514 138C475 109 458 64 481 60 495 57 503 77 506 88 514 59 546 42 556 62 566 82 531 118 514 138Z"/>
+  </svg>
+  <a class="stamp" href="#how" aria-label="Как это работает">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><path id="stamp-ring" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0"/></defs>
+      <text><textPath href="#stamp-ring" textLength="268">КАК ЭТО РАБОТАЕТ · КАК ЭТО РАБОТАЕТ · </textPath></text>
+    </svg>
+    {{ icon("down") }}
+  </a>
+</div>

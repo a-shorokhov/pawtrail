@@ -1,15 +1,37 @@
+{% from "icons.html" import icon %}
 <!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Где видели питомца{% endblock %}</title>
+  <title>{% block title %}Где видели питомца — поиск кошек и собак{% endblock %}</title>
+  <link rel="icon" href="/static/paw.svg">
+  <link rel="preload" href="/static/vendor/onest/Onest.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/static/base.css">
   {% block head %}{% endblock %}
+  <script type="module" src="/static/base.js"></script>
 </head>
-<body>
-  <header><a href="/">Где видели питомца</a></header>
+<body class="{% block page %}{% endblock %}">
+  <header class="mast wrap">
+    <a class="brand" href="/" aria-label="Где видели питомца — главная"><img src="/static/paw.svg" alt="" width="42" height="46">Где видели</a>
+    <nav id="nav" aria-label="О сервисе">
+      <a href="/#how">Как это работает</a>
+      <a href="/#faq">Частые вопросы</a>
+    </nav>
+    {% block shortcut %}<button class="btn outline compact" data-dialog="access">{{ icon('map') }} Моя карта</button>{% endblock %}
+    <button class="plain mobile-toggle" aria-label="Меню" aria-controls="nav" aria-expanded="false">{{ icon('menu') }}</button>
+  </header>
   <main>{% block content %}{% endblock %}</main>
+  <dialog id="access" aria-labelledby="access-heading">
+    <button class="plain dismiss" aria-label="Закрыть">{{ icon("close") }}</button>
+    <h2 id="access-heading">Моя карта</h2>
+    <p>Вставьте личную ссылку, которую вы получили при создании объявления.</p>
+    <form id="open-map" autocomplete="off">
+      <label>Личная ссылка<input autofocus type="password" placeholder="…/manage/…" required></label>
+      <div role="alert"></div>
+      <button class="btn">Открыть карту {{ icon("arrow") }}</button>
+    </form>
+  </dialog>
   {% block scripts %}{% endblock %}
 </body>
 </html>

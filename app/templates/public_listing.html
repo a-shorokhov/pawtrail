@@ -1,0 +1,30 @@
+{% extends "map_page.html" %}
+{% import "fields.html" as fields with context %}
+{% block title %}{% if listing.status == 'closed' %}Питомец найден{% else %}{{ 'Пропала кошка' if listing.species == 'cat' else 'Пропала собака' }} {{ listing.title or '' }}{% endif %} · Где видели питомца{% endblock %}
+{% block panel %}
+{% if listing.status == "closed" %}
+<section class="notice panel">
+  {{ icon("heart") }}<h1>{{ listing.message }}</h1>
+  <a href="/" class="btn">На главную</a>
+</section>
+{% else %}
+<div id="editor">
+  <article class="panel columns" id="listing">
+    <img class="cover" src="{{ listing.photo_url }}" alt="{{ listing.title or 'Фото питомца' }}">
+    <div class="stack">
+      <h1>{{ 'Пропала кошка' if listing.species == 'cat' else 'Пропала собака' }} {{ listing.title or '' }}</h1>
+      <p class="description">{{ listing.description }}</p>
+      {{ fields.map_widget("Примерный район пропажи", lat=listing.area_lat, lng=listing.area_lng, zoom=13, picker=false) }}
+      <button class="btn" id="start">{{ icon("pin") }}Я видел питомца</button>
+    </div>
+  </article>
+  <div id="direct" hidden>
+    <button class="plain back" id="return">{{ icon("back") }}К объявлению</button>
+    <h1 tabindex="-1">Где и когда?</h1>
+    {% include "sighting.html" %}
+  </div>
+</div>
+{% include "thanks.html" %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if listing.status == "active" %}<script type="module" src="/static/sighting_form.js"></script>{% endif %}{% endblock %}

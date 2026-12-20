@@ -1,0 +1,45 @@
+{% extends "map_page.html" %}
+{% import "fields.html" as fields with context %}
+{% block title %}Создать объявление · Где видели питомца{% endblock %}
+{% block panel %}
+<div id="editor">
+  <a class="back" href="/">{{ icon("back") }}На главную</a>
+  <h1>У меня пропал питомец</h1>
+  <p class="lead">Создайте объявление для районных чатов. Отклики появятся на вашей личной карте.</p>
+  <form class="panel columns" action="/listings" method="post" enctype="multipart/form-data" novalidate>
+    <div class="stack">
+      {{ fields.species() }}
+      {{ fields.photo() }}
+      <label><span>Кличка <small>по желанию</small></span><input name="title" placeholder="Например, Ричи"></label>
+      <label>Приметы
+        <textarea required name="description" rows="3" placeholder="Какой окрас, размер, что на ошейнике?" aria-describedby="error-description"></textarea>
+        {{ fields.error("description") }}
+      </label>
+    </div>
+    <div class="stack">
+      {{ fields.map_widget("Где пропал питомец?", "area_") }}
+      <p class="tip">{{ icon("lock") }}В объявлении виден только примерный район. Не указывайте личные данные в приметах.</p>
+      {{ fields.error("form") }}
+      <button class="btn" type="submit" disabled>Создать объявление {{ icon("arrow") }}</button>
+    </div>
+  </form>
+</div>
+{% call fields.success() %}
+  <p>У вас две ссылки. Сохраните личную, прежде чем закрыть эту страницу.</p>
+  {% for kind, title, caption in [
+    ('manage','Личная карта','Сохраните у себя. Любой, у кого есть эта ссылка, сможет увидеть отклики и закрыть поиск. Восстановить ссылку нельзя.'),
+    ('public','Объявление для чатов','Поделитесь этой ссылкой с соседями и друзьями.')
+  ] %}
+  <section class="share {{ kind }}">
+    <h2>{{ icon('lock' if kind == 'manage' else 'pin') }}{{ title }}</h2>
+    <p>{{ caption }}</p>
+    <input readonly aria-label="{{ title }}" autocomplete="off">
+    <div class="row">
+      <button class="btn compact" aria-live="polite">{{ icon("copy") }}<span>Скопировать</span></button>
+      <a target="_blank" rel="noopener noreferrer">Открыть {{ icon("arrow") }}</a>
+    </div>
+  </section>
+  {% endfor %}
+{% endcall %}
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/create.js"></script>{% endblock %}

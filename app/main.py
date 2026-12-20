@@ -1,6 +1,7 @@
 import logging
 import secrets
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -8,7 +9,6 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response, Up
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from supabase import Client
 
 from app import encoder
@@ -16,14 +16,14 @@ from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
 from app.storage import download_photo, uploaded_photo
 from app.submissions import guard
-from app.witness import read_photo, router
+from app.views import templates, wants_html
+from app.witness import read_photo, report_opened, router
 
 ROOT = Path(__file__).parent
 logging.getLogger("uvicorn.access").addFilter(PrivatePathFilter())
 app = FastAPI(title="Где видели питомца", redirect_slashes=False)
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
-templates = Jinja2Templates(directory=ROOT / "templates")
 
 
 @app.get("/health")
@@ -136,8 +136,10 @@ def owned_listing(db: Client, token: str) -> dict[str, Any]:
     return rows[0]
 
 
-@app.get("/manage/{owner_token}")
-def manage(owner_token: str, db: Database) -> dict[str, Any]:
+@app.get("/manage/{owner_token}", response_model=dict[str, Any])
+def manage(
+    request: Request, response: Response, owner_token: str, db: Database
+) -> dict[str, Any] | Response:
     listing = owned_listing(db, owner_token)
     rows = (
         db.table("sightings")
@@ -169,6 +171,21 @@ def manage(owner_token: str, db: Database) -> dict[str, Any]:
         sightings_count=len(rows),
         matches_count=len(matches),
     )
+    if wants_html(request):
+        timeline = rows + [
+            dict(
+                item["sighting"], match_id=item["id"], verdict=item["owner_verdict"], has_photo=True
+            )
+            for item in matches
+        ]
+        timeline.sort(key=lambda row: datetime.fromisoformat(row["seen_at"]), reverse=True)
+        return templates.TemplateResponse(
+            request,
+            "manage.html",
+            {"listing": listing, "timeline": timeline},
+            headers={"Vary": "Accept"},
+        )
+    response.headers["Vary"] = "Accept"
     return {"listing": listing, "sightings": rows, "matches": matches}
 
 
@@ -233,3 +250,32 @@ def verdict(
         raise HTTPException(404, "Совпадение не найдено")
     log_event(db, "match_verdict_set", listing_id=listing["id"], match_id=match_id, verdict=verdict)
     return {"owner_verdict": verdict}
+
+
+@app.get("/", include_in_schema=False)
+def home(request: Request) -> Response:
+    return templates.TemplateResponse(request, "index.html")
+
+
+@app.get("/listings/new", include_in_schema=False)
+def new_listing(request: Request) -> Response:
+    return templates.TemplateResponse(request, "create.html")
+
+
+@app.get("/report", dependencies=[Depends(report_opened)], include_in_schema=False)
+def report(request: Request) -> Response:
+    return templates.TemplateResponse(request, "report_found.html")
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, exc: HTTPException) -> Response:
+    if wants_html(request):
+        message = (
+            "Объявление не найдено"
+            if request.url.path.startswith("/p/")
+            else "Страница не найдена"
+        )
+        return templates.TemplateResponse(
+            request, "not_found.html", {"message": message}, status_code=404
+        )
+    return JSONResponse({"detail": exc.detail}, status_code=404)
