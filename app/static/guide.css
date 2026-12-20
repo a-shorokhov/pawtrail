@@ -1,0 +1,112 @@
+.how { position: relative; background: var(--ink); color: var(--paper); padding: clamp(4rem,7vw,7.5rem) 0 }
+.how::before {
+  content: ""; height: 1.4rem; position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; background: inherit;
+  clip-path: polygon(0 41%, 3% 56%, 7% 22%, 11% 42%, 13% 38%, 17% 61%, 23% 32%, 24% 40%, 29% 15%, 36% 65%, 40% 42%, 45% 45%, 52% 78%, 54% 60%, 58% 64%, 65% 23%, 70% 41%, 76% 18%, 81% 52%, 85% 38%, 90% 64%, 94% 35%, 96% 42%, 100% 14%, 100% 100%, 0 100%);
+}
+.guide-head, .switch, .leaf-controls, .leaf-controls button, .sample-post, .slip, .bubble div {
+  display: flex; align-items: center;
+}
+.guide-head { justify-content: space-between; gap: 1.6rem; margin-bottom: clamp(2.5rem,5vw,5rem); flex-wrap: wrap }
+.home h2 { font-size: clamp(2.35rem,5.25vw,5.9rem); letter-spacing: -.06em; line-height: 1 }
+.switch { padding: .3rem; border: 1px solid #fff7; border-radius: 2rem; position: relative; isolation: isolate }
+.switch::before {
+  content: ""; position: absolute; inset: .3rem auto .3rem .3rem; width: calc(50% - .3rem); z-index: -1;
+  background: var(--lime); border-radius: 2rem; transition: translate .35s var(--ease);
+}
+.switch:has(button:last-child[aria-pressed=true])::before { translate: 100% }
+.switch button { flex: 1; min-height: 46px; white-space: nowrap; padding: 0 1.15rem; font-weight: 580; transition: color .25s }
+.switch [aria-pressed=true] { color: var(--ink) }
+.guide {
+  display: grid; grid-template-columns: 44% 50%; align-items: center; justify-content: space-between;
+  animation: rise .38s var(--ease);
+}
+.step {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; text-align: left;
+  border-top: 1px solid #fff4; gap: clamp(.85rem,2vw,2rem); padding: clamp(1.1rem,1.8vw,2rem) 0;
+  align-items: baseline; color: var(--paper); transition: color .22s;
+}
+.step:last-child { border-bottom: 1px solid #fff4 }
+.number { font-size: 1rem; letter-spacing: .04em; font-weight: 640; font-variant-numeric: tabular-nums }
+.step strong { font-size: clamp(1.25rem,2vw,1.95rem); display: block; letter-spacing: -.036em; line-height: 1.15 }
+.step span span { display: block; margin-top: .6rem; font-size: clamp(.96rem,1.14vw,1.15rem); color: #d3e2d9; max-width: 37ch }
+.step .icon { width: 1.5rem; height: 1.5rem; align-self: center; transition: transform .35s var(--ease); transform: rotate(-40deg) }
+.step:is([aria-pressed=true],:hover) { color: var(--lime) }
+.step[aria-pressed=true] .icon { transform: none }
+.example { position: relative; isolation: isolate; container-type: inline-size; color: var(--ink); aspect-ratio: 1.28 }
+.fold {
+  position: absolute; inset: 3% 2% 12%; background: var(--paper) url(atlas.svg) 12% 61% / 158% auto;
+  box-shadow: 0 2px 3px #001c1666, 0 15px 25px #001c1666; rotate: 4deg;
+  transition: rotate .65s var(--ease), background-position .75s var(--ease);
+}
+.fold::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, #503a1d21 24.9%, #fff8 25%, #fff2 43%, #503a1d17 50%, #fff7 50.1%, transparent 62%, #503a1d26 74.9%, #fff8 75%, transparent);
+}
+.fold::after {
+  content: ""; position: absolute; left: 34%; top: -4%; width: 32%; height: 10%; rotate: -8deg;
+  background: #e8c58ace url(paper.svg); background-blend-mode: multiply;
+  clip-path: polygon(0 0,100% 0,98% 20%,100% 28%,99% 54%,100% 85%,98% 100%,0 100%,2% 78%,0 55%,1% 27%);
+}
+.example[data-page="2"] .fold { background-position: 55% 40%; rotate: -3deg }
+.example[data-page="3"] .fold { background-position: 98% 12%; rotate: 1deg }
+.slide { position: absolute; inset: 0 0 11%; display: grid; place-items: center; animation: turn .52s var(--ease) both }
+@keyframes turn { from { opacity: 0; transform: translateY(3%) rotate(-5deg) scale(.92) } }
+.poster {
+  padding: 2cqw; background: var(--surface); width: 44%; rotate: -8deg; text-align: center;
+  box-shadow: 0 3px 4px #40210028,0 12px 24px #572b0a42;
+}
+.poster::before {
+  content: ""; position: absolute; top: -2%; left: 46%; width: 9%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffddc6, #ff723c 25%, #bc3110 75%);
+  box-shadow: 1px 5px 5px #53230c61;
+}
+.poster img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 1.2cqw }
+.poster strong { display: block; font-size: 4.65cqw; letter-spacing: -.04em }
+.poster small, .sample-post small { display: block; font-size: 2.8cqw }
+.slip {
+  position: absolute; right: 1%; bottom: 35%; gap: .3em; rotate: 9deg; background: var(--lime); padding: .16em .5em;
+  font: 650 5cqw/1.15 Caveat,cursive; box-shadow: 0 3px 6px #152e2430; animation: pop .46s .24s var(--ease) both;
+}
+.slip .icon { width: .82em }
+.leaf-controls {
+  position: absolute; bottom: 0; left: 50%; translate: -50% 0; padding: .24rem;
+  background: var(--paper); gap: 1.25rem; font-weight: 560; white-space: nowrap; font-size: .95rem;
+  border-radius: 3rem; box-shadow: 0 3px 12px #112c1940;
+}
+.leaf-controls button { justify-content: center; width: 44px; height: 44px; border-radius: 50%; transition: background .28s }
+.leaf-controls button:hover { background: var(--lime) }
+.chat { display: grid; width: 76%; font-size: 3cqw; gap: 2cqw; letter-spacing: -.015em }
+.chat strong { justify-self: center; padding: .3em .85em; font-size: .92em; border-radius: 3em; background: var(--ink); color: white }
+.bubble, .sample-post { background: var(--surface); padding: 2.7cqw; border-radius: 3cqw; box-shadow: 0 6px 16px #40301826 }
+.bubble { width: 87%; background: #e1f9aa; justify-self: end; border-bottom-right-radius: 0; line-height: 1.3 }
+.bubble div { margin-top: 1.4cqw; background: var(--surface); border-radius: 1.6cqw; padding: 1.2cqw 2cqw; gap: 2cqw; font-weight: 650 }
+.bubble img { width: 9cqw; border-radius: 1cqw }
+.bubble .icon { margin-left: auto }
+.answer { justify-self: start; width: 73%; border-radius: 3cqw 3cqw 3cqw 0; background: var(--surface); animation: rise .4s .35s var(--ease) both }
+.comparison { display: flex; justify-content: center }
+.comparison .poster { width: 41% }
+.comparison .poster + .poster { rotate: 7deg; translate: -4% -4% }
+.comparison .poster:first-child img { object-position: 35% 20%; aspect-ratio: 1 }
+.comparison .poster:last-child img { object-view-box: inset(8% 30% 36% 4%) }
+.comparison + .slip { bottom: 6%; right: 3% }
+.comparison .poster strong { font-size: 4cqw }
+.sample-post { align-self: end; gap: 2cqw; padding: 2cqw 4cqw 2cqw 2cqw }
+.sample-post img { width: 13cqw; border-radius: 1.45cqw }
+.sample-post strong { font-size: 4.4cqw; letter-spacing: -.035em }
+.pin { align-self: start; margin-top: 2cqw; width: 11cqw; filter: drop-shadow(0 3px 3px #7f291838); animation: hop .6s .45s var(--ease) }
+@media (max-width: 980px) {
+  .guide-head { justify-content: center; text-align: center }
+  .guide { grid-template-columns: minmax(0,1fr); gap: 2rem; max-width: 35rem; margin: auto }
+  .example { grid-row: 1 }
+  .step[aria-pressed=false] span span { display: none }
+  .step .icon { transform: rotate(90deg) }
+  .step[aria-pressed=true] .icon { transform: rotate(-90deg) }
+  .switch button { padding: 0 .65rem; font-size: .94rem }
+  .guide-head { margin-bottom: 2.7rem }
+}
+@media (max-width: 400px) {
+  .switch button { font-size: .86rem; padding: 0 .5rem }
+  .leaf-controls { font-size: .86rem; gap: .8rem; bottom: -5% }
+  .step { grid-template-columns: auto 1fr; gap: .85rem }
+  .step .icon { display: none }
+}

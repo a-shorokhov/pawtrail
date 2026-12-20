@@ -1,0 +1,78 @@
+{% set guides = [
+  ('owner', 'Я ищу питомца', 'dog', 'Ричи', [
+    ('Создайте объявление', 'Добавьте фото, опишите приметы и отметьте место пропажи. Сохраните личную ссылку на карту.'),
+    ('Расскажите соседям', 'Отправьте публичную ссылку в районные чаты. В отклике достаточно указать место и время встречи.'),
+    ('Проверьте отклики', 'На личной карте видно, где и когда встречали питомца. По свежим отметкам проще решить, куда идти дальше.')
+  ]),
+  ('helper', 'Я хочу помочь', 'cat', 'Луна', [
+    ('Узнали питомца?', 'Откройте объявление из чата и нажмите «Я видел питомца». Отправить отклик можно и без фотографии.'),
+    ('Если объявления нет', 'Выберите «Я видел питомца на улице» и добавьте фото. Сравним его с объявлениями в радиусе 5 км.'),
+    ('Укажите место и время', 'Отметьте точку встречи. Если не помните точное время, выберите «Примерное время». Совпадения по фото проверят владельцы.')
+  ])
+] %}
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="guide-head">
+      <h2>Как это работает</h2>
+      <div class="switch" aria-label="Выберите ситуацию" role="group">
+        {% for role, name, animal, pet, steps in guides %}
+        <button aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="{{ role }}">{{ name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    {% for role, name, animal, pet, steps in guides %}
+    <div id="{{ role }}" class="guide" {% if not loop.first %}hidden{% endif %}>
+      <div class="steps" role="group" aria-label="{{ name }}">
+        {% for title, description in steps %}
+        <button class="step" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="{{ role }}-{{ loop.index }}">
+          <span class="number">0{{ loop.index }}</span>
+          <span><strong>{{ title }}</strong><span>{{ description }}</span></span>
+          {{ icon('arrow') }}
+        </button>
+        {% endfor %}
+      </div>
+      <div class="example" data-page="1" aria-live="polite">
+        <div class="fold" aria-hidden="true"></div>
+        <div class="slide" id="{{ role }}-1">
+          <div class="poster">
+            <img src="/static/photos/{{ animal }}.webp" width="800" height="860" alt="{{ pet }}" loading="lazy">
+            <strong>{{ 'Пропал Ричи' if role == 'owner' else 'Пропала Луна' }}</strong>
+            <small>{{ 'Разные ушки, белая грудка' if role == 'owner' else 'Рыжая, с кисточками на ушах' }}</small>
+          </div>
+          <div class="slip">{{ 'Возле парка' if role == 'owner' else 'У дома с аркой' }} {{ icon('pin') }}</div>
+        </div>
+        <div class="slide" id="{{ role }}-2" hidden>
+          {% if role == 'owner' %}
+          <div class="chat">
+            <strong>Соседи · общий чат</strong>
+            <div class="bubble">Друзья, Ричи убежал у парка. Если увидите, отметьте, пожалуйста, где он!
+              <div><img src="/static/photos/dog.webp" alt="" loading="lazy">Пропал Ричи {{ icon('arrow') }}</div>
+            </div>
+            <div class="bubble answer">Видела его у пруда! Уже отметила.</div>
+          </div>
+          {% else %}
+          <div class="comparison">
+            <div class="poster"><img src="/static/photos/cat.webp" width="800" height="860" alt="" loading="lazy"><strong>Ваше фото</strong></div>
+            <div class="poster"><img src="/static/photos/cat.webp" width="800" height="860" alt="" loading="lazy"><strong>Объявление</strong></div>
+          </div>
+          <div class="slip">Похоже? {{ icon('search') }}</div>
+          {% endif %}
+        </div>
+        <div class="slide" id="{{ role }}-3" hidden>
+          <div class="sample-post">
+            <img src="/static/photos/{{ animal }}.webp" alt="" loading="lazy">
+            <div><strong>{{ 'У пруда в парке' if role == 'owner' else 'У дома с аркой' }}</strong>
+              <small>{{ 'Сегодня, 18:59' if role == 'owner' else 'Сегодня, 17:20 (примерно)' }}</small></div>
+          </div>
+          <img class="pin" src="/static/paw.svg" alt="">
+        </div>
+        <div class="leaf-controls">
+          <button aria-label="Предыдущий шаг" data-move="-1">{{ icon('back') }}</button>
+          <span>Шаг <b>1</b> из 3</span>
+          <button aria-label="Следующий шаг" data-move="1">{{ icon('arrow') }}</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>

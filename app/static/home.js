@@ -1,13 +1,3 @@
-const sample = document.querySelector(".sample");
-const buttons = document.querySelectorAll(".switch button");
-buttons.forEach(button => button.onclick = () => {
-  buttons.forEach((option, index) => {
-    sample.querySelectorAll(".sample-post")[index].hidden = option !== button;
-    option.setAttribute("aria-pressed", button === option);
-    document.getElementById(option.getAttribute("aria-controls")).hidden = option !== button;
-  });
-});
-
 const stage = document.querySelector(".stage");
 const art = document.querySelector(".art");
 const tilt = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
@@ -22,9 +12,29 @@ stage.addEventListener("pointerleave", () => {
   art.style.removeProperty("--y");
 });
 
-const observer = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  sample.classList.add("visible");
-  observer.disconnect();
-}, {threshold: .35});
-observer.observe(sample);
+const modes = document.querySelectorAll(".switch button");
+modes.forEach(button => button.addEventListener("click", () => {
+  for (const mode of modes) {
+    mode.setAttribute("aria-pressed", mode === button);
+    document.getElementById(mode.getAttribute("aria-controls")).hidden = mode !== button;
+  }
+}));
+
+for (const guide of document.querySelectorAll(".guide")) {
+  const example = guide.querySelector(".example");
+  const steps = guide.querySelectorAll(".step");
+  let page = 0;
+  function show(index) {
+    page = (index + steps.length) % steps.length;
+    steps.forEach((step, i) => {
+      step.setAttribute("aria-pressed", i === page);
+      document.getElementById(step.getAttribute("aria-controls")).hidden = i !== page;
+    });
+    example.dataset.page = String(page + 1);
+    example.querySelector(".leaf-controls b").textContent = page + 1;
+  }
+  steps.forEach((step, index) => step.addEventListener("click", () => show(index)));
+  guide.querySelectorAll("[data-move]").forEach(button => {
+    button.addEventListener("click", () => show(page + Number(button.dataset.move)));
+  });
+}
