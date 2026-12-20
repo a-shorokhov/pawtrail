@@ -63,18 +63,21 @@
 .promise .icon { width: 1.1em }
 .art {
   position: relative; width: 109%; margin-left: -6%; aspect-ratio: 68/66;
-  isolation: isolate;
+  isolation: isolate; user-select: none;
 }
 .sun {
   position: absolute; inset: 9% 4% 2% 5%; border-radius: 50%; overflow: hidden;
-  background: #ff7035; transform: rotate(-12deg);
+  background: #ff7035; transform: rotate(-12deg) translateZ(0); pointer-events: none; isolation: isolate;
   animation: unfurl .92s var(--ease) both;
 }
 .sun::before, .sun::after { content: ""; position: absolute; inset: 0 }
-.sun::before { background: url(atlas.svg) 79% 50%/auto 115%; mix-blend-mode: luminosity; opacity: .39 }
+.sun::before { inset: -18px; background: url(atlas.svg) 79% 50%/auto 115%; mix-blend-mode: luminosity; opacity: .39 }
 .sun::after { background: url(paper.svg); mix-blend-mode: multiply; opacity: .48 }
 @keyframes unfurl { from { opacity: .15; scale: .76; rotate: -9deg } }
-.portrait { position: absolute; transform-origin: 50% 91%; transition: transform .6s var(--ease) }
+/* The pointer stays on the original silhouette while the sticker moves. */
+.portrait { position: absolute; pointer-events: none }
+.silhouette { pointer-events: fill }
+.sticker { transform-origin: 50% 91%; transform-box: fill-box }
 .portrait svg { overflow: visible; display: block; width: 100%; filter: drop-shadow(0 3px 1px #4421081c) drop-shadow(3px 11px 9px #50261138) }
 .cut { fill: white; stroke: white; stroke-width: 25; stroke-linejoin: round }
 .richie {
@@ -104,17 +107,16 @@
   .stamp:hover { rotate: 0deg }
   .stamp:hover .icon { translate: 0 6% }
   .choices .btn:hover .icon { animation: hop .44s var(--ease) }
-  .richie:hover { transform: rotate(-2deg) translateY(-1.5%) }
-  .luna:hover { transform: rotate(3deg) translateY(-2%) }
-  .richie svg, .luna svg, .sun::before { transition: translate .56s var(--ease) }
-  .richie svg { translate: calc(var(--x,0) * -6px) calc(var(--y,0) * -4px) }
-  .luna svg { translate: calc(var(--x,0) * 9px) calc(var(--y,0) * 6px) }
-  .sun::before { translate: calc(var(--x,0) * -14px) calc(var(--y,0) * -10px); inset: -18px }
-  .art:has(.luna:hover) .love { animation: pulse .58s var(--ease) }
-  .art:has(.richie:hover) .rays { animation: hop .42s var(--ease) }
-  .love { transform-origin: 510px 100px }
+  .sticker { transition: transform .48s var(--ease), translate .56s var(--ease) }
+  .richie:hover .sticker { transform: rotate(-2deg) translateY(-1.5%) }
+  .luna:hover .sticker { transform: rotate(-3deg) translateY(-2%) }
+  .richie .sticker { translate: calc(var(--x,0) * -6px) calc(var(--y,0) * -4px) }
+  .luna .sticker { translate: calc(var(--x,0) * -9px) calc(var(--y,0) * 6px) }
+  .love { transform-origin: 510px 100px; transition: scale .36s var(--ease) }
+  .rays { transition: translate .36s var(--ease) }
+  .art:has(.luna:hover) .love { scale: 1.14 }
+  .art:has(.richie:hover) .rays { translate: -5px -5px }
 }
-@keyframes pulse { 35% { scale: 1.16 } 70% { scale: .98 } }
 @keyframes hop { 45% { transform: translateY(-4px) } }
 .split {
   display: grid; grid-template-columns: 37% 1fr; gap: 8%; padding-block: clamp(4rem,9vw,10rem);
@@ -128,7 +130,9 @@ summary::after { content: "+"; transition: transform .26s, background-color .26s
 summary:hover::after { background-color: var(--lime) }
 details[open] summary::after { transform: rotate(45deg); background: var(--ink); color: white }
 details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch; color: #38564d; animation: rise .32s var(--ease) }
-.closing { background: var(--lime) }
+.closing { background: var(--ink); color: var(--paper) }
+.closing .plain { color: inherit }
+.closing :is(a, button):hover { color: var(--lime) }
 .closing .wrap, .closing a { display: flex; align-items: center; gap: .5rem; text-decoration: none }
 .closing .wrap { flex-wrap: wrap; gap: 2.25rem; padding: 3.2rem 0; font-weight: 600 }
 .closing a:not(.brand) .icon { transform: rotate(-40deg); transition: transform .3s }
