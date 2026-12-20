@@ -16,7 +16,7 @@
   mask-composite: intersect;
 }
 .scene { position: absolute; inset: 0; z-index: -1; max-width: 115rem; margin: auto }
-.route { position: absolute; width: 100%; height: 100%; stroke: var(--orange); stroke-width: 2.4; fill: none; stroke-dasharray: 8 10; stroke-linecap: round; opacity: .8; animation: trace 3s var(--ease) both }
+.route { position: absolute; width: 100%; height: 100%; stroke: var(--orange); stroke-width: 2.4; fill: none; stroke-dasharray: 8 10; stroke-linecap: round; opacity: .8; mask-image: radial-gradient(ellipse 7rem 3.8rem at 50% calc(100% - 3.5rem), transparent 50%, black); animation: trace 3s var(--ease) both }
 @keyframes trace { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 .print {
   position: absolute; top: 44%; width: min(18.5vw, 21rem); padding: min(.9vw,1rem);
@@ -99,7 +99,7 @@ footer .brand { margin-right: auto }
   .choices { margin-top: 1.3rem; grid-template-columns: min(90%,21rem) }
   .choices .btn { padding-inline: .6rem; font-size: min(4.1vw,1rem) }
   .scene { position: relative; width: 100%; min-height: min(65vw,19rem); flex: 1; margin: .25rem 0 0 }
-  .route { scale: 1.4 1 }
+  .route { scale: 1.4 1; mask-image: none }
   .print { width: min(34vw,9rem); padding: .45rem .45rem 0; top: 49% }
   .print figcaption { font-size: 1.35rem }
   .dog { left: 10% }

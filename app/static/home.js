@@ -1,6 +1,8 @@
+const sample = document.querySelector(".sample");
 const buttons = document.querySelectorAll(".switch button");
 buttons.forEach(button => button.onclick = () => {
-  buttons.forEach(option => {
+  buttons.forEach((option, index) => {
+    sample.querySelectorAll(".sample-post")[index].hidden = option !== button;
     option.setAttribute("aria-pressed", button === option);
     document.getElementById(option.getAttribute("aria-controls")).hidden = option !== button;
   });
@@ -15,3 +17,10 @@ if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").mat
   };
   hero.onpointerleave = () => hero.style.setProperty("--tilt", "0deg");
 }
+
+const observer = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  sample.classList.add("visible");
+  observer.disconnect();
+}, {threshold: .35});
+observer.observe(sample);

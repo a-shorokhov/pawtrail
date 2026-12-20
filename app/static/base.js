@@ -4,7 +4,9 @@ function menu(open) {
   document.getElementById("nav").classList.toggle("open", open);
 }
 document.addEventListener("click", event => {
-  menu(toggle.contains(event.target) && toggle.getAttribute("aria-expanded") !== "true");
+  const open = toggle.contains(event.target) && toggle.getAttribute("aria-expanded") !== "true";
+  menu(open);
+  if (open) document.querySelector("#nav a").focus();
   const opener = event.target.closest("[data-dialog]");
   if (opener) document.getElementById(opener.dataset.dialog).showModal();
   if (event.target.closest(".dismiss")) event.target.closest("dialog").close();

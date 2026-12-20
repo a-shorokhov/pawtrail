@@ -32,7 +32,9 @@ export function locationPicker(form) {
   const map = createMap(element, [+lat, +lng], +zoom);
   const output = form.querySelector("[data-location]");
   let pin;
+  let revision = 0;
   function select(point) {
+    revision++;
     const {lat, lng} = point.wrap();
     if (pin) pin.setLatLng(point);
     else pin = marker(map, point, "Выбранное место");
@@ -52,16 +54,19 @@ export function locationPicker(form) {
   const locate = form.querySelector("[data-locate]");
   locate.hidden = !navigator.geolocation;
   locate.onclick = () => {
+    const initial = revision;
     locate.disabled = true;
     output.textContent = "Определяем место…";
     navigator.geolocation.getCurrentPosition(({coords}) => {
       locate.disabled = false;
+      if (initial !== revision) return;
       const point = L.latLng(coords.latitude, coords.longitude);
       map.setView(point, 16, {animate: false});
       select(point);
       output.textContent = "Проверьте точку на карте";
     }, () => {
       locate.disabled = false;
+      if (initial !== revision) return;
       output.textContent = "Геопозиция недоступна. Выберите место вручную.";
     }, {timeout: 10000, enableHighAccuracy: true});
   };

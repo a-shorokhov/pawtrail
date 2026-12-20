@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -14,7 +15,7 @@ def test_home_works_without_secrets() -> None:
             assert client.get("/static/" + path).status_code == 200
 
 
-def test_create_page_uses_map_config(monkeypatch) -> None:
+def test_create_page_uses_map_config(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DEFAULT_MAP_LAT", "56.78")
     with TestClient(app) as client:
         page = client.get("/listings/new")
@@ -26,7 +27,7 @@ def test_create_page_uses_map_config(monkeypatch) -> None:
 HTML = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
 
 
-def test_report_event_and_missing_card(api, tables) -> None:
+def test_report_event_and_missing_card(api: TestClient, tables: dict) -> None:
     report = api.get("/report")
     assert report.status_code == 200
     assert 'action="/sightings/photo"' in report.text
@@ -36,7 +37,7 @@ def test_report_event_and_missing_card(api, tables) -> None:
     assert "Объявление не найдено" in missing.text
 
 
-def test_card_negotiation_privacy_and_closure(api, photo) -> None:
+def test_card_negotiation_privacy_and_closure(api: TestClient, photo: bytes) -> None:
     links = api.post(
         "/listings",
         data=dict(species="cat", description="<b>Мурка</b>", area_lat=54.12345, area_lng=33.12121),
@@ -57,7 +58,7 @@ def test_card_negotiation_privacy_and_closure(api, photo) -> None:
     assert "/sightings" not in closed.text
 
 
-def test_private_map_html(api, photo) -> None:
+def test_private_map_html(api: TestClient, photo: bytes) -> None:
     links = api.post(
         "/listings",
         data=dict(species="cat", description="Белые лапы", area_lat=54.12345, area_lng=33),
@@ -78,3 +79,23 @@ def test_private_map_html(api, photo) -> None:
     assert path + "/sightings/1/photo" in page.text
     assert api.get("/manage/no", headers=HTML).status_code == 404
     assert "script&gt;test" not in api.get(links["public_url"], headers=HTML).text
+
+
+def test_review_controls_only_on_owner_page(
+    api: TestClient, photo: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MATCH_THRESHOLD", "0.821")
+    links = api.post(
+        "/listings",
+        data=dict(species="cat", description="Белые лапы", area_lat=54, area_lng=33),
+        files={"photo": photo},
+    ).json()
+    point = dict(lat=54, lng=33, seen_at="2025-01-01T10:00Z", comment="Старое сообщение")
+    api.post(links["public_url"] + "/sightings", data=point)
+    report = point | dict(species="cat", seen_at="2025-01-01T11:00Z", comment="Новое сообщение")
+    api.post("/sightings/photo", data=report, files={"photo": photo})
+    owner = api.get(links["manage_url"], headers=HTML).text
+    assert owner.index("Новое сообщение") < owner.index("Старое сообщение")
+    assert 'value="possible"' in owner and 'value="not_mine"' in owner
+    assert "Новое сообщение" not in api.get(links["public_url"], headers=HTML).text
+    assert "Старое сообщение" not in api.get(links["public_url"], headers=HTML).text

@@ -26,7 +26,10 @@
     </fieldset>
     <details class="extras">
       <summary>{{ "Фото, комментарий и контакт" if listing else "Комментарий и контакт" }} <small>по желанию</small></summary>
-      {% if listing %}{{ fields.photo(false) }}{% endif %}
+      {% if listing %}
+      {{ fields.photo(false) }}
+      <small>Фото и контакт будут доступны по личной ссылке владельца.</small>
+      {% endif %}
       <label>Комментарий<textarea name="comment" rows="2" placeholder="Куда побежал питомец?"></textarea></label>
       <label>Как с вами связаться<input name="contact" placeholder="Телефон или ник в мессенджере"></label>
     </details>

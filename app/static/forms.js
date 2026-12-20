@@ -10,7 +10,7 @@ function photoPicker(form) {
     const file = input.files[0];
     if (preview.src) URL.revokeObjectURL(preview.src);
     preview.hidden = remove.hidden = !file;
-    label.querySelector(".icon").hidden = !!file;
+    label.querySelector(".icon").toggleAttribute("hidden", !!file);
     caption.textContent = file ? "Заменить фото" : "Добавить фото";
     if (file) preview.src = URL.createObjectURL(file);
     const message = file && validationError("photo", input);
@@ -19,6 +19,7 @@ function photoPicker(form) {
   input.addEventListener("change", update);
   remove.onclick = () => {
     input.value = "";
+    input.removeAttribute("aria-invalid");
     update();
     input.focus();
   };
@@ -63,6 +64,8 @@ export function setupForm(form, onSuccess, readTime) {
     const field = ["date", "time"].includes(event.target.type) ? "seen_at" : name;
     const group = form.querySelector(`[data-error="${field}"]`);
     if (group) group.textContent = "";
+    if (field === "species") fields.species[0].removeAttribute("aria-invalid");
+    if (field === "seen_at") form.querySelector("input[type=date]").removeAttribute("aria-invalid");
     event.target.removeAttribute("aria-invalid");
   });
   form.onsubmit = async event => {
