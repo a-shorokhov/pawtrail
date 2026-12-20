@@ -25,6 +25,11 @@ document.querySelectorAll(".entry").forEach((entry, index) => {
   });
   pin.on("popupopen", () => entry.classList.add("current"));
   pin.on("popupclose", () => entry.classList.remove("current"));
+  const markerElement = pin.getElement();
+  for (const [source, target] of [[entry, markerElement], [markerElement, entry]]) {
+    source.addEventListener("mouseenter", () => target.classList.add("highlight"));
+    source.addEventListener("mouseleave", () => target.classList.remove("highlight"));
+  }
   entry.querySelector(".point").onclick = () => {
     element.scrollIntoView({block: "center"});
     map.setView(point, Math.max(map.getZoom(), 16), {animate: false});

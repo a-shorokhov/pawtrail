@@ -9,7 +9,13 @@ buttons.forEach(button => button.onclick = () => {
 });
 
 const hero = document.querySelector(".hero");
-if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+const allowTilt = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+function updateTilt() {
+  if (!allowTilt.matches) {
+    hero.onpointermove = hero.onpointerleave = null;
+    hero.style.removeProperty("--tilt");
+    return;
+  }
   hero.onpointermove = event => {
     const x = event.clientX / hero.offsetWidth - .5;
     const y = event.clientY / hero.offsetHeight - .5;
@@ -17,6 +23,8 @@ if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").mat
   };
   hero.onpointerleave = () => hero.style.setProperty("--tilt", "0deg");
 }
+updateTilt();
+allowTilt.addEventListener("change", updateTilt);
 
 const observer = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;

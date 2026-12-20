@@ -26,7 +26,16 @@
 .info time { color: var(--muted) }
 .thumb { float: right; clear: both; margin-left: .5rem; border-radius: .55rem; overflow: hidden }
 .thumb img { width: 5.25rem; height: 5.25rem; display: block; object-fit: cover; transition: transform .3s }
-.thumb:hover img { transform: scale(1.07) }
+@media (hover: hover) {
+  .entry:is(:hover, .highlight) { border-color: var(--green) }
+  .map-pin { transition: box-shadow .25s var(--ease) }
+  .map-pin:is(:hover, .highlight) { box-shadow: 0 0 0 6px #ffffffac, 0 3px 14px #14383080 }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .thumb:hover img { transform: scale(1.07) }
+  .map-pin span, .entry h3 span { transition: transform .24s var(--ease) }
+  .map-pin:is(:hover, .highlight) span, .entry.highlight h3 span { transform: scale(1.18) }
+}
 .point { font-size: .92rem }
 .verdict { padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem }
 .verdict .btn { flex: auto; padding: .5rem; font-size: .9rem }
