@@ -31,9 +31,10 @@ function addressSearch(box, onChoose) {
   const button = box.querySelector(".find");
   const results = box.querySelector(".addresses");
   const status = box.querySelector("[role=status]");
-  let pending;
+  let pending, debounce;
 
   function close() {
+    clearTimeout(debounce);
     pending?.abort();
     pending = null;
     button.disabled = false;
@@ -93,7 +94,12 @@ function addressSearch(box, onChoose) {
   }
 
   button.onclick = search;
-  input.oninput = close;
+  input.oninput = event => {
+    close();
+    if (!event.isComposing && input.value.trim().length >= 4) {
+      debounce = setTimeout(search, 650);
+    }
+  };
   box.addEventListener("keydown", event => {
     if (event.isComposing) return;
     if (event.key === "Enter" && event.target === input) {
@@ -111,9 +117,11 @@ function addressSearch(box, onChoose) {
       else (down ? results.firstElementChild : results.lastElementChild).focus();
     }
   });
-  document.addEventListener("pointerdown", event => {
-    if ((pending || !results.hidden) && !box.contains(event.target)) close();
-  });
+  function dismiss(event) {
+    if (!box.contains(event.target)) close();
+  }
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
   return () => {
     close();
     input.value = "";
