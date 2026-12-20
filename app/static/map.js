@@ -8,6 +8,8 @@ export function createMap(element, center, zoom) {
   map.attributionControl.setPrefix(false);
   const warning = element.parentElement.querySelector("[data-tile-warning]");
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    // OSM requires a referring site. Never send the path or query of a private map.
+    referrerPolicy: "strict-origin",
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
   });

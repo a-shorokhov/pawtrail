@@ -105,8 +105,12 @@ def test_review_controls_only_on_owner_page(
     owner = api.get(links["manage_url"], headers=HTML).text
     assert owner.index("Новое сообщение") < owner.index("Старое сообщение")
     assert 'value="possible"' in owner and 'value="not_mine"' in owner
-    assert "Новое сообщение" not in api.get(links["public_url"], headers=HTML).text
-    assert "Старое сообщение" not in api.get(links["public_url"], headers=HTML).text
+    assert 'id="reference"' in owner and "Сравнить фотографии" in owner
+    fragment = api.get(links["manage_url"] + "?refresh=true", headers=HTML).text
+    assert fragment.count("data-id=") == 2 and "Сравнить фотографии" in fragment
+    public = api.get(links["public_url"], headers=HTML).text
+    assert "Новое сообщение" not in public and "Старое сообщение" not in public
+    assert "Сравнить фотографии" not in public and 'id="reference"' not in public
 
 
 def test_feed_refresh_is_private_and_not_a_visit(

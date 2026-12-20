@@ -11,6 +11,7 @@ const formatter = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
 });
 
+const fit = document.getElementById("fit-pins");
 function renderPins() {
   pins.clearLayers();
   const points = [center];
@@ -40,17 +41,21 @@ function renderPins() {
       pin.openPopup();
     };
   });
-  if (points.length > 1) {
+  fit.onclick = () => {
+    map.closePopup();
     map.fitBounds(points, {padding: [40, 50], maxZoom: 16, animate: false});
-  }
+  };
 }
 renderPins();
+fit.click();
 
 document.addEventListener("click", event => {
   const button = event.target.closest(".thumb");
   if (button) {
     const dialog = document.getElementById("photo-dialog");
-    dialog.querySelector("img").src = button.querySelector("img").src;
+    const original = dialog.querySelector("#reference");
+    if (original) original.hidden = !button.closest(".suggestion");
+    dialog.querySelector("#witness-photo").src = button.querySelector("img").src;
     dialog.showModal();
   }
 });
@@ -58,7 +63,6 @@ document.addEventListener("click", event => {
 
 async function post(path, body, panel, done) {
   generation++;
-  previous = "";
   const error = panel.querySelector("[role=alert]");
   error.textContent = "";
   const buttons = panel.querySelectorAll("button");
@@ -106,44 +110,74 @@ if (finish) {
 // A late response must never undo a verdict just submitted by the owner.
 let generation = 0;
 let loading = false;
-let previous = "";
 const sync = document.getElementById("sync");
 const reload = document.getElementById("reload");
 function busy() {
   return document.hidden || document.querySelector("dialog[open], .verdict button:disabled");
 }
-async function refresh() {
+// Observations are immutable. Only their arrival and owner verdicts can change this feed.
+function signature(entries) {
+  return Array.from(entries.querySelectorAll(".entry"), entry =>
+    entry.dataset.id + ":" + (entry.querySelector('[aria-pressed="true"]')?.value || "")
+  ).join(",");
+}
+
+function updateEntries(next) {
+  if (finish && next.dataset.active === "no") return location.reload();
+  const current = document.getElementById("entries");
+  if (signature(current) === signature(next)) return 0;
+  const ids = new Set(Array.from(current.querySelectorAll(".entry"), entry => entry.dataset.id));
+  const entries = next.querySelectorAll(".entry");
+  for (const entry of entries) {
+    if (!ids.has(entry.dataset.id)) entry.classList.add("arrived");
+  }
+  const focused = document.activeElement;
+  const id = focused.closest(".entry")?.dataset.id;
+  current.replaceWith(next);
+  document.querySelector(".feed h2 small").textContent = entries.length;
+  renderPins();
+  bindVerdicts();
+  if (id) {
+    const row = Array.from(entries).find(entry => entry.dataset.id === id);
+    const target = Array.from(row?.querySelectorAll("button") || []).find(
+      button => button.className === focused.className && button.value === focused.value
+    );
+    target?.focus({preventScroll: true});
+  }
+  return next.querySelectorAll(".arrived").length;
+}
+
+async function refresh(manual = false) {
   if (loading || busy()) return;
   const version = generation;
   loading = reload.disabled = true;
+  if (manual) sync.textContent = "Проверяем отклики…";
   try {
     const response = await fetch(location.pathname + "?refresh=true", {
       headers: {Accept: "text/html"}, cache: "no-store", signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw new Error();
     const html = await response.text();
-    if (busy() || version !== generation) return;
-    if (html !== previous) {
-      const fragment = document.createElement("template");
-      fragment.innerHTML = html;
-      const next = fragment.content.querySelector("#entries");
-      if (!next) throw new Error();
-      if (finish && next.dataset.active === "no") return location.reload();
-      document.getElementById("entries").replaceWith(next);
-      document.querySelector(".feed h2 small").textContent = next.querySelectorAll(".entry").length;
-      renderPins();
-      bindVerdicts();
-      previous = html;
+    if (busy() || version !== generation) {
+      if (manual) sync.textContent = "";
+      return;
     }
-    sync.textContent = "";
+    const fragment = document.createElement("template");
+    fragment.innerHTML = html;
+    const next = fragment.content.querySelector("#entries");
+    if (!next) throw new Error();
+    const added = updateEntries(next);
+    sync.classList.remove("offline");
+    sync.textContent = added ? "Новые отклики · " + added : manual ? "Новых откликов нет" : "";
   } catch {
+    sync.classList.add("offline");
     sync.textContent = "Не удалось обновить отклики. Попробуйте ещё раз.";
   } finally {
     loading = reload.disabled = false;
   }
 }
-reload.onclick = refresh;
+reload.onclick = () => refresh(true);
 if (finish) {
   setInterval(refresh, 20000);
-  document.addEventListener("visibilitychange", refresh);
+  document.addEventListener("visibilitychange", () => refresh());
 }

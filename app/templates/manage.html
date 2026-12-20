@@ -1,7 +1,7 @@
 {% extends "map_page.html" %}
 {% import "fields.html" as fields with context %}
 {% block title %}Моя карта · Где видели питомца{% endblock %}
-{% block head %}{{ super() }}<link rel="stylesheet" href="/static/manage.css">{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="/static/manage.css?v=3">{% endblock %}
 {% block shortcut %}
 <a class="btn outline compact" href="/p/{{ listing.public_slug }}">Объявление {{ icon("arrow") }}</a>
 {% endblock %}
@@ -28,6 +28,7 @@
     {{ fields.map_widget("Место пропажи и отметки очевидцев", lat=listing.area_lat, lng=listing.area_lng, zoom=15, picker=false) }}
     <div class="legend">
       <span>Место пропажи</span><span>По объявлению</span><span>По фото</span>
+      <button class="plain" id="fit-pins">{{ icon('map') }}Все точки</button>
     </div>
   </div>
   <section class="feed">
@@ -35,13 +36,25 @@
       <h2>Отклики <small>{{ timeline|length }}</small></h2>
       <button class="plain" id="reload">{{ icon("refresh") }}Обновить</button>
     </div>
+    {% if active %}<small class="auto">Обновляем каждые 20 секунд</small>{% endif %}
     <small id="sync" role="status"></small>
     {% include "feed.html" %}
   </section>
 </div>
 <dialog id="photo-dialog" aria-label="Фото очевидца">
   <button class="plain dismiss" aria-label="Закрыть">{{ icon("close") }}</button>
-  <img alt="Фото очевидца">
+  <div class="photos">
+    {% if active %}
+    <figure id="reference" hidden>
+      <img src="/p/{{ listing.public_slug }}/photo" alt="Фото из объявления">
+      <figcaption>В объявлении</figcaption>
+    </figure>
+    {% endif %}
+    <figure>
+      <img id="witness-photo" alt="Фото очевидца">
+      <figcaption>У очевидца</figcaption>
+    </figure>
+  </div>
 </dialog>
 {% if active %}
 <dialog id="finish" aria-labelledby="confirm-title">
@@ -56,4 +69,4 @@
 </dialog>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/manage.js?v=2"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/manage.js?v=3"></script>{% endblock %}
