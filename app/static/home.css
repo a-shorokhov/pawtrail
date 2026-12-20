@@ -56,7 +56,7 @@
   position: relative; letter-spacing: -.06em; transform: rotate(-6deg);
   margin: -.015em 0 .11em -.035em; animation: ink .65s .22s var(--ease) both;
 }
-.intro h1 svg {
+.intro h1 svg, #faq h2 svg {
   position: absolute; width: 104%; bottom: -.21em; left: 3%; height: .19em; fill: currentColor;
   animation: ink .55s .65s var(--ease) both;
 }
@@ -133,7 +133,9 @@
 .split {
   display: grid; grid-template-columns: 37% 1fr; gap: 8%; padding-block: clamp(4rem,9vw,10rem);
 }
-#faq h2 em { display: block; color: var(--accent); font: 700 1.2em/.85 Caveat,cursive; transform: rotate(-5deg); letter-spacing: -.045em }
+#faq h2 em { position: relative; display: block; width: fit-content; color: var(--accent); font: 700 1.2em/.85 Caveat,cursive; transform: rotate(-5deg); letter-spacing: -.045em }
+#faq h2 svg { bottom: -.31em; animation-delay: .08s }
+#faq em.pending svg { opacity: 0; animation: none }
 details { border-bottom: 1px solid #14383040 }
 details:first-child { border-top: 1px solid #14383040 }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.45rem 0; font-size: clamp(1.12rem,1.55vw,1.55rem); font-weight: 580; letter-spacing: -.035em; list-style: none }
@@ -168,7 +170,7 @@ details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch
   .intro p { font-size: 1rem }
   .route { height: 86%; top: 10% }
   .split { grid-template-columns: 1fr; gap: 2rem }
-  #faq h2 em { display: inline-block }
+  #faq h2 em { display: inline-block; margin-bottom: .28em }
   .closing .wrap { gap: 1.35rem; padding: 2rem 0 }
 }
 @media (max-width: 720px) {

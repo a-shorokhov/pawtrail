@@ -1,8 +1,13 @@
 {% extends "base.html" %}
+{% macro brush() -%}
+  <svg aria-hidden="true" viewBox="0 0 350 30" preserveAspectRatio="none">
+    <path d="M5 25Q156 -2 341 15Q352 17 338 21C208 13 86 20 9 29Q-3 29 5 25Z"/>
+  </svg>
+{%- endmacro %}
 {% block head %}
 <link rel="preload" href="/static/vendor/caveat/Caveat.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/static/guide.css">
-<link rel="stylesheet" href="/static/home.css">
+<link rel="stylesheet" href="/static/guide.css?v=2">
+<link rel="stylesheet" href="/static/home.css?v=2">
 <meta name="description" content="Создайте объявление о пропаже кошки или собаки и узнайте, где её видели. Отметки очевидцев соберутся на вашей личной карте.">
 {% endblock %}
 {% block page %}home{% endblock %}
@@ -17,9 +22,7 @@
       <path d="{{ route }}" mask="url(#route-reveal)" stroke-dasharray="8 10"/>
     </svg>
     <div class="intro">
-      <h1>Поможем <br>найти дорогу <br><em>домой<svg aria-hidden="true" viewBox="0 0 350 30" preserveAspectRatio="none">
-        <path d="M5 25Q156 -2 341 15Q352 17 338 21C208 13 86 20 9 29Q-3 29 5 25Z"/>
-      </svg></em></h1>
+      <h1>Поможем <br>найти дорогу <br><em>домой{{ brush() }}</em></h1>
       <p>Потеряли питомца или видели его на&nbsp;улице? Соберём отклики соседей на&nbsp;личной карте владельца.</p>
       <div class="choices">
         <a class="btn" href="/listings/new">{{ icon("search") }}У меня пропал питомец</a>
@@ -32,7 +35,7 @@
 </section>
 {% include "guide.html" %}
 <section id="faq" class="wrap split">
-  <h2>Частые <em>вопросы</em></h2>
+  <h2>Частые <em>вопросы{{ brush() }}</em></h2>
   <div>
     <details><summary>Кто увидит мои отметки?</summary><p>В объявлении виден только примерный район пропажи. Место встречи, фото и контакт доступны по личной ссылке владельца. При подборе по фото сообщение могут получить до трёх владельцев похожих животных.</p></details>
     <details><summary>Можно помочь без фотографии?</summary><p>Да, если у вас есть ссылка на объявление. Укажите точку на карте и время встречи. Если не помните точное время, отметьте «Примерное время».</p></details>
@@ -49,4 +52,4 @@
   </div>
 </footer>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/home.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/home.js?v=2"></script>{% endblock %}

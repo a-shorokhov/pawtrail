@@ -12,6 +12,23 @@ stage.addEventListener("pointerleave", () => {
   art.style.removeProperty("--y");
 });
 
+// Only restart after a full exit, so small scrolls never interrupt the reveal.
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .45 || entry.boundingClientRect.top < 0) {
+        entry.target.classList.remove("pending");
+      } else if (!entry.isIntersecting) {
+        entry.target.classList.add("pending");
+      }
+    }
+  }, { threshold: [0, .45] });
+  for (const target of document.querySelectorAll(".example, #faq h2 em")) {
+    target.classList.add("pending");
+    reveal.observe(target);
+  }
+}
+
 const modes = document.querySelectorAll(".switch button");
 modes.forEach(button => button.addEventListener("click", () => {
   for (const mode of modes) {

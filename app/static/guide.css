@@ -75,6 +75,7 @@
 .example[data-page="3"] .fold { rotate: 1deg }
 .example[data-page="3"] .sheet-map::before { background-position: 98% 12% }
 .slide { position: absolute; inset: 0 0 11%; display: grid; place-items: center; animation: turn .52s var(--ease) both }
+.example.pending :is(.slide, .slip, .answer, .pin) { opacity: 0; animation: none }
 @keyframes turn { from { opacity: 0; transform: translateY(3%) rotate(-5deg) scale(.92) } }
 .poster {
   padding: 2cqw; background: var(--surface); width: 44%; rotate: -8deg; text-align: center;
@@ -119,6 +120,10 @@
 .sample-post img { width: 13cqw; border-radius: 1.45cqw }
 .sample-post strong { font-size: 4.4cqw; letter-spacing: -.035em }
 .pin { align-self: start; margin-top: 2cqw; width: 11cqw; filter: drop-shadow(0 3px 3px #7f291838); animation: hop .6s .45s var(--ease) }
+@media (min-width: 981px) {
+  .how { padding-block: clamp(2.5rem, 8svh, 7.5rem) }
+  .guide-head { margin-bottom: clamp(2rem, 5svh, 5rem) }
+}
 @media (max-width: 980px) {
   .guide-head { justify-content: center; text-align: center }
   .guide { grid-template-columns: minmax(0,1fr); gap: 2rem; max-width: 35rem; margin: auto }
