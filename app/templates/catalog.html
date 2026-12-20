@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "icons.html" import brush %}
+{% block title %}Пропавшие питомцы · Где видели{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/catalog.css?v=2">
+<meta name="robots" content="noindex">
+{% endblock %}
+{% block content %}
+<section class="wrap board">
+  <div class="board-title">
+    <h1>Сейчас <em>ищут{{ brush() }}</em></h1>
+    <svg viewBox="0 0 400 88" aria-hidden="true">
+      <path d="M4 54C66 10 119 95 158 54S108 8 133 56C168 120 249 10 333 39" stroke-dasharray="6 9"/>
+      <path d="M360 59C331 28 357 8 365 31C386 8 396 43 360 59Z" stroke-width="4"/>
+    </svg>
+    <a class="btn" href="/listings/new">{{ icon("search") }}Создать объявление</a>
+  </div>
+  <p class="instruction">Узнали питомца? Откройте объявление и отметьте, где вы его видели.</p>
+  {% if error %}
+  <div class="blank" role="alert">
+    {% if error == 422 %}
+    <h2>Такой страницы нет</h2>
+    <a class="plain" href="/listings">Ко всем объявлениям {{ icon("arrow") }}</a>
+    {% else %}
+    <h2>Не удалось загрузить объявления</h2>
+    <a class="plain" href="">Попробовать ещё раз {{ icon("refresh") }}</a>
+    {% endif %}
+  </div>
+  {% else %}
+  <nav class="kinds" aria-label="Вид питомца">
+    {% for kind, label in [(none, 'Все'), ('cat', 'Кошки'), ('dog', 'Собаки')] %}
+    <a href="/listings{% if kind %}?species={{ kind }}{% endif %}"{% if kind == species %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <span>Сначала новые</span>
+  </nav>
+  <div class="board-grid">
+    {% for item in items %}
+    {% set pet = 'Кошка' if item.species == 'cat' else 'Собака' %}
+    <a class="print" href="{{ item.public_url }}" style="--order: {{ loop.index0 }}">
+      <div class="snapshot"><img loading="lazy" src="{{ item.photo_url }}" alt="{{ pet }}"></div>
+      <div class="caption">
+        <h2>{{ item.title or pet }}</h2>{{ icon("arrow") }}
+      </div>
+      <p>{{ item.description }}</p>
+    </a>
+    {% else %}
+    <div class="blank">
+      {% if page > 1 %}
+      <h2>На этой странице больше нет объявлений</h2>
+      {% elif species %}
+      <h2>Сейчас нет объявлений {{ 'о кошках' if species == 'cat' else 'о собаках' }}</h2>
+      {% else %}
+      <h2>Открытых объявлений пока нет</h2>
+      <p>Потеряли питомца? Добавьте фото и приметы, чтобы соседи могли его узнать.</p>
+      {% endif %}
+      {% if species or page > 1 %}<a class="plain" href="/listings">Показать все {{ icon("arrow") }}</a>{% endif %}
+    </div>
+    {% endfor %}
+    {% if not has_more %}
+    <aside class="note">
+      <h2>Нет в списке?</h2>
+      <p>Пришлите фото с улицы. Сравним его с объявлениями в радиусе 5 км. Если разрешите, проверим и те, что появятся позже.</p>
+      <a class="plain" href="/report">{{ icon("camera") }}Сравнить по фото {{ icon("arrow") }}</a>
+    </aside>
+    {% endif %}
+  </div>
+  {% if has_more or page > 1 %}
+  <nav class="pages" aria-label="Страницы объявлений">
+    {% set query = 'species=' ~ species ~ '&' if species else '' %}
+    {% if page > 1 %}<a class="plain" rel="prev" href="?{{ query }}page={{ page - 1 }}">{{ icon("back") }}Назад</a>{% endif %}
+    <span>Страница {{ page }}</span>
+    {% if has_more %}<a class="plain" rel="next" href="?{{ query }}page={{ page + 1 }}">Дальше{{ icon("arrow") }}</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
+</script>
+{% endblock %}

@@ -5,7 +5,7 @@
 <div id="editor">
   <a class="back" href="/">{{ icon("back") }}На главную</a>
   <h1>У меня пропал питомец</h1>
-  <p class="lead">Создайте объявление для районных чатов. Отклики появятся на вашей личной карте.</p>
+  <p class="lead">Объявление появится в <a href="/listings" target="_blank" rel="noopener">общем списке</a>. Проверьте, что на фото и в тексте нет адреса и контактов.</p>
   <form class="panel columns" action="/listings" method="post" enctype="multipart/form-data" novalidate>
     <div class="stack">
       {{ fields.species() }}

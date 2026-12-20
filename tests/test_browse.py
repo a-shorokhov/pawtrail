@@ -37,3 +37,19 @@ def test_catalog_pages(api: TestClient, photo: bytes) -> None:
     assert [r["public_url"] for r in first["items"] + second["items"]] == links[::-1]
     assert api.get("/listings?page=0").status_code == 422
     assert api.get("/listings?species=other").status_code == 422
+
+
+def test_html_board(api: TestClient, photo: bytes, tables: dict) -> None:
+    html = {"Accept": "text/html"}
+    assert "Открытых объявлений пока нет" in api.get("/listings", headers=html).text
+    cat = publish(api, photo)
+    dog = publish(api, photo, "dog")
+    tables["listings"][0].update(title=None, description="<script>test</script>")
+    events = len(tables["events"])
+    page = api.get("/listings?species=cat", headers=html)
+    assert page.headers["vary"] == "Accept" and page.headers["cache-control"] == "no-store"
+    assert cat["public_url"] + "/photo" in page.text and dog["public_url"] not in page.text
+    assert cat["manage_url"] not in page.text and "&lt;script&gt;" in page.text
+    assert "<h2>Кошка</h2>" in page.text and len(tables["events"]) == events
+    bad = api.get("/listings?page=0", headers=html)
+    assert bad.status_code == 422 and "Такой страницы нет" in bad.text

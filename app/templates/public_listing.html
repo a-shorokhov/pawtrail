@@ -2,10 +2,11 @@
 {% import "fields.html" as fields with context %}
 {% block title %}{% if listing.status == 'closed' %}Питомец найден{% else %}{{ 'Пропала кошка' if listing.species == 'cat' else 'Пропала собака' }} {{ listing.title or '' }}{% endif %} · Где видели питомца{% endblock %}
 {% block panel %}
+<a href="/listings" class="back">{{ icon("back") }}Все объявления</a>
 {% if listing.status == "closed" %}
 <section class="notice panel">
   {{ icon("heart") }}<h1>{{ listing.message }}</h1>
-  <a href="/" class="btn">На главную</a>
+  <a href="/listings" class="btn">Кого ещё ищут</a>
 </section>
 {% else %}
 <div id="editor">

@@ -7,7 +7,7 @@
 .toolbar { position: relative; justify-content: start }
 #public:focus { position: static; clip-path: none; height: auto }
 .dashboard { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3%; align-items: start }
-.overview { position: sticky; top: 1rem; min-width: 0 }
+.overview { position: sticky; top: calc(var(--mast-height) + 1rem); min-width: 0 }
 .overview .map { height: clamp(24rem,62svh,48rem); border: 1px solid var(--line); border-radius: 1.5rem }
 .overview #map-hint { display: none }
 .legend { flex-wrap: wrap; font-size: .9rem; gap: .6rem 1.2rem }

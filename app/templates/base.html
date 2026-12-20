@@ -7,7 +7,8 @@
   <title>{% block title %}Где видели питомца — поиск кошек и собак{% endblock %}</title>
   <link rel="icon" href="/static/paw.svg">
   <link rel="preload" href="/static/vendor/onest/Onest.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/base.css?v=2">
+  <link rel="stylesheet" href="/static/paper.css?v=2">
   {% block head %}{% endblock %}
   <script type="module" src="/static/base.js"></script>
 </head>
@@ -15,6 +16,7 @@
   <header class="mast wrap">
     <a class="brand" href="/" aria-label="Где видели питомца — главная"><img src="/static/paw.svg" alt="" width="42" height="46">Где видели</a>
     <nav id="nav" aria-label="О сервисе">
+      <a href="/listings"{% if request.url.path == "/listings" %} aria-current="page"{% endif %}>Объявления</a>
       <a href="/#how">Как это работает</a>
       <a href="/#faq">Частые вопросы</a>
     </nav>

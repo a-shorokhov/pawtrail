@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% macro brush() -%}
-  <svg aria-hidden="true" viewBox="0 0 350 30" preserveAspectRatio="none">
-    <path d="M5 25Q156 -2 341 15Q352 17 338 21C208 13 86 20 9 29Q-3 29 5 25Z"/>
-  </svg>
-{%- endmacro %}
+{% from "icons.html" import brush %}
 {% block head %}
-<link rel="preload" href="/static/vendor/caveat/Caveat.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/static/guide.css?v=3">
-<link rel="stylesheet" href="/static/home.css?v=2">
+<link rel="stylesheet" href="/static/home.css?v=3">
 <meta name="description" content="Создайте объявление о пропаже кошки или собаки и узнайте, где её видели. Отметки очевидцев соберутся на вашей личной карте.">
 {% endblock %}
 {% block page %}home{% endblock %}
@@ -29,6 +24,7 @@
         <a class="btn outline" href="/report">{{ icon("pin") }}Я видел питомца на улице</a>
       </div>
       <p class="promise">{{ icon("lock") }} Бесплатно и без регистрации</p>
+      <a class="browse-link" href="/listings">Кого сейчас ищут {{ icon("arrow") }}</a>
     </div>
     {% include "portraits.html" %}
   </div>
@@ -38,7 +34,7 @@
   <h2>Частые <em>вопросы{{ brush() }}</em></h2>
   <div>
     <details><summary>Кто увидит мои отметки?</summary><p>В объявлении виден только примерный район пропажи. Место встречи, фото и контакт доступны по личной ссылке владельца. При подборе по фото сообщение могут получить до трёх владельцев похожих животных.</p></details>
-    <details><summary>Можно помочь без фотографии?</summary><p>Да, если у вас есть ссылка на объявление. Укажите точку на карте и время встречи. Если не помните точное время, отметьте «Примерное время».</p></details>
+    <details><summary>Можно помочь без фотографии?</summary><p>Да. Найдите питомца в <a href="/listings">объявлениях</a>, нажмите «Я видел питомца» и укажите место и время встречи. Если не помните точное время, отметьте «Примерное время».</p></details>
     <details><summary>Как снова открыть свою карту?</summary><p>Перейдите по сохранённой личной ссылке или вставьте её в «Моя карта». Если потеряли ссылку, попробуйте найти страницу в истории браузера. Восстановить доступ по публичному объявлению нельзя.</p></details>
     <details><summary>Что делать, когда питомец нашёлся?</summary><p>Откройте личную карту и нажмите «Питомец найден». После подтверждения объявление перестанет принимать сообщения и участвовать в подборе по фото.</p></details>
   </div>
@@ -46,6 +42,7 @@
 <footer class="closing">
   <div class="wrap">
     <a class="brand" href="/"><img src="/static/paw.svg" width="38" height="42" alt="">Где видели</a>
+    <a href="/listings">Кого ищут {{ icon("arrow") }}</a>
     <a href="/listings/new">Создать объявление {{ icon("arrow") }}</a>
     <a href="/report">Сообщить о встрече {{ icon("arrow") }}</a>
     <button class="plain" data-dialog="access">{{ icon("map") }} Моя карта</button>

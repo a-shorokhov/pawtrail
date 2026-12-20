@@ -45,6 +45,12 @@ async def protect_private_routes(
         # Never pass database URLs, request bodies or exception details to the client/log.
         logging.getLogger(__name__).error("Ошибка обработки запроса")
         response = JSONResponse({"detail": "Сервис временно недоступен. Повторите позже."}, 503)
+    if path == "/listings" and request.method == "GET" and wants_html(request):
+        if response.status_code in (422, 503):
+            response = templates.TemplateResponse(
+                request, "catalog.html", {"error": response.status_code},
+                status_code=response.status_code, headers={"Vary": "Accept"},
+            )
     if path.startswith("/manage/") or path == "/listings":
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
@@ -104,6 +110,10 @@ def browse_listings(
         for row in rows[:PAGE_SIZE]
     ]
     data = {"items": items, "page": page, "has_more": len(rows) > PAGE_SIZE}
+    if wants_html(request):
+        return templates.TemplateResponse(
+            request, "catalog.html", {**data, "species": species}, headers={"Vary": "Accept"}
+        )
     response.headers["Vary"] = "Accept"
     return data
 

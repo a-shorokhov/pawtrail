@@ -1,0 +1,56 @@
+@font-face {
+  font-family: Caveat;
+  src: url(/static/vendor/caveat/Caveat.ttf);
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --mast-height: clamp(4.25rem, 9.5svh, 5rem);
+  scroll-padding-top: var(--mast-height);
+}
+body {
+  --ink: #103c32;
+  --green: #0c4839;
+  --paper: #fcf8eb;
+  --accent: #f05325;
+  --lime: #def77b;
+  background: var(--paper);
+  isolation: isolate;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: url(paper.svg); z-index: 25; mix-blend-mode: multiply; opacity: .14;
+}
+.home main .wrap { width: min(89%, 90rem) }
+body .mast {
+  position: sticky; top: 0; height: var(--mast-height); width: 100%;
+  padding-inline: max(5.5%, 50% - 45rem);
+  background: #fcf8ebd9;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 #103c3214;
+}
+body .mast .btn { border-radius: 2rem; background: var(--ink); color: var(--paper); padding-inline: 1.35rem }
+body .mast .btn:hover { background: var(--hover) }
+body .mast nav { font-size: 1.04rem; letter-spacing: -.025em }
+.mast .brand { font-size: 1.85rem; font-weight: 790; letter-spacing: -.065em }
+@keyframes ink { from { clip-path: inset(-60% 110% -50% -10%) } to { clip-path: inset(-60% -15% -50% -10%) } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) } }
+
+.mast nav a[aria-current] { background-size: 100% 2px }
+@media (min-width: 841px) and (max-width: 1040px) {
+  body .mast nav { gap: 1rem; font-size: .92rem }
+  .mast .brand { font-size: 1.35rem }
+}
+@media (max-width: 900px) {
+  :root { --mast-height: 4rem }
+  body .mast nav.open { width: 90% }
+  body .mast .btn { padding-inline: .85rem }
+  .mast .brand { font-size: 1.25rem }
+}
+@media (max-width: 720px) {
+  body .mast { padding-inline: 5% }
+}
+@media (max-width: 370px) {
+  .mast .brand { font-size: 1.1rem }
+}
