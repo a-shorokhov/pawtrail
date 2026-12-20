@@ -34,21 +34,46 @@
 .step[aria-pressed=true] .icon { transform: none }
 .example { position: relative; isolation: isolate; container-type: inline-size; color: var(--ink); aspect-ratio: 1.28 }
 .fold {
-  position: absolute; inset: 3% 2% 12%; background: var(--paper) url(atlas.svg) 12% 61% / 158% auto;
-  box-shadow: 0 2px 3px #001c1666, 0 15px 25px #001c1666; rotate: 4deg;
-  transition: rotate .65s var(--ease), background-position .75s var(--ease);
+  position: absolute; inset: 3% 2% 12%; rotate: 4deg;
+  filter: drop-shadow(0 2px 2px #001c1640) drop-shadow(2px 10px 11px #001c1645);
+  transition: rotate .65s var(--ease);
 }
-.fold::before {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, #503a1d21 24.9%, #fff8 25%, #fff2 43%, #503a1d17 50%, #fff7 50.1%, transparent 62%, #503a1d26 74.9%, #fff8 75%, transparent);
+.sheet-map {
+  position: absolute; inset: 0;
+  background: #e3d6b8 url(paper.svg); background-blend-mode: soft-light;
+  mask: url(paper-edge.svg) center / 100% 100% no-repeat;
+}
+.sheet-map::before, .sheet-map::after { content: ""; position: absolute }
+/* The unprinted margin follows the same creases as the map. */
+.sheet-map::before {
+  inset: 1.2% .85%;
+  mask: inherit;
+  background: #e6e1d1 url(atlas.svg) 12% 61% / 158% auto no-repeat;
+  background-blend-mode: multiply;
+  transition: background-position .75s var(--ease);
+}
+/* Soft light from the left. The two outer creases rise, the middle one recedes. */
+.sheet-map::after {
+  inset: 0;
+  background:
+    linear-gradient(90deg,
+      #5842250d, transparent 9%, #fff8df48 24.75%,
+      #61482850 25.25%, #61482834 30%, #61482838 47%, #543d2766 50%,
+      #61482816 50.45%, transparent 57%, #fff8df48 74.75%,
+      #61482850 75.25%, #61482834 81%, #61482825),
+    url(paper.svg);
+  mix-blend-mode: multiply;
+  opacity: .32;
 }
 .fold::after {
   content: ""; position: absolute; left: 34%; top: -4%; width: 32%; height: 10%; rotate: -8deg;
   background: #e8c58ace url(paper.svg); background-blend-mode: multiply;
   clip-path: polygon(0 0,100% 0,98% 20%,100% 28%,99% 54%,100% 85%,98% 100%,0 100%,2% 78%,0 55%,1% 27%);
 }
-.example[data-page="2"] .fold { background-position: 55% 40%; rotate: -3deg }
-.example[data-page="3"] .fold { background-position: 98% 12%; rotate: 1deg }
+.example[data-page="2"] .fold { rotate: -3deg }
+.example[data-page="2"] .sheet-map::before { background-position: 55% 40% }
+.example[data-page="3"] .fold { rotate: 1deg }
+.example[data-page="3"] .sheet-map::before { background-position: 98% 12% }
 .slide { position: absolute; inset: 0 0 11%; display: grid; place-items: center; animation: turn .52s var(--ease) both }
 @keyframes turn { from { opacity: 0; transform: translateY(3%) rotate(-5deg) scale(.92) } }
 .poster {
