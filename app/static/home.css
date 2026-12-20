@@ -16,7 +16,13 @@
   mask-composite: intersect;
 }
 .scene { position: absolute; inset: 0; z-index: -1; max-width: 115rem; margin: auto }
-.route { position: absolute; width: 100%; height: 100%; stroke: var(--orange); stroke-width: 2.4; fill: none; stroke-dasharray: 8 10; stroke-linecap: round; opacity: .8; mask-image: radial-gradient(ellipse 7rem 3.8rem at 50% calc(100% - 3.5rem), transparent 50%, black); animation: trace 3s var(--ease) both }
+.route {
+  position: absolute; width: 100%; height: 100%; opacity: .8;
+  stroke: var(--orange); stroke-width: 2.4; fill: none; stroke-linecap: round;
+  mask-image: radial-gradient(ellipse 7rem 3.8rem at 50% calc(100% - 3.5rem), transparent 50%, black);
+}
+.route mask path { animation: draw-route 2.8s cubic-bezier(.3,.22,.7,.78) both }
+@keyframes draw-route { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
 @keyframes trace { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 .print {
   position: absolute; top: 44%; width: min(18.5vw, 21rem); padding: min(.9vw,1rem);

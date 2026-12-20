@@ -8,7 +8,11 @@
 <section class="hero">
   <div class="scene" aria-hidden="true">
     <svg class="route" viewBox="0 0 1440 720" preserveAspectRatio="none">
-      <path d="M-20 99C146 95 265 144 205 302S147 622 352 625C519 627 499 516 443 560S484 711 678 666 863 581 1002 604 1240 592 1261 467 1116 224 1266 140 1445 132 1470 100"/>
+      {% set route = "M-20 99C146 95 265 144 205 302S147 622 352 625C519 627 499 516 443 560S484 711 678 666 863 581 1002 604 1240 592 1261 467 1116 224 1266 140 1445 132 1470 100" %}
+      <mask id="route-reveal">
+        <path d="{{ route }}" pathLength="1" stroke="white" stroke-width="4" stroke-dasharray="1" stroke-linecap="butt"/>
+      </mask>
+      <path d="{{ route }}" mask="url(#route-reveal)" stroke-dasharray="8 10"/>
     </svg>
     {% for animal, name in [('dog','Ричи'),('cat','Луна')] %}
     <figure class="print {{ animal }}">
