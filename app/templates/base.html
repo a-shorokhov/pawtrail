@@ -18,7 +18,7 @@
       <a href="/#how">Как это работает</a>
       <a href="/#faq">Частые вопросы</a>
     </nav>
-    <button class="btn outline compact" data-dialog="access">{{ icon('map') }} Моя карта</button>
+    {% block shortcut %}<button class="btn outline compact" data-dialog="access">{{ icon('map') }} Моя карта</button>{% endblock %}
     <button class="plain mobile-toggle" aria-label="Меню" aria-controls="nav" aria-expanded="false">{{ icon('menu') }}</button>
   </header>
   <main>{% block content %}{% endblock %}</main>

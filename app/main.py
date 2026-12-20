@@ -1,6 +1,7 @@
 import logging
 import secrets
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -135,8 +136,10 @@ def owned_listing(db: Client, token: str) -> dict[str, Any]:
     return rows[0]
 
 
-@app.get("/manage/{owner_token}")
-def manage(owner_token: str, db: Database) -> dict[str, Any]:
+@app.get("/manage/{owner_token}", response_model=dict[str, Any])
+def manage(
+    request: Request, response: Response, owner_token: str, db: Database
+) -> dict[str, Any] | Response:
     listing = owned_listing(db, owner_token)
     rows = (
         db.table("sightings")
@@ -168,6 +171,21 @@ def manage(owner_token: str, db: Database) -> dict[str, Any]:
         sightings_count=len(rows),
         matches_count=len(matches),
     )
+    if wants_html(request):
+        timeline = rows + [
+            dict(
+                item["sighting"], match_id=item["id"], verdict=item["owner_verdict"], has_photo=True
+            )
+            for item in matches
+        ]
+        timeline.sort(key=lambda row: datetime.fromisoformat(row["seen_at"]), reverse=True)
+        return templates.TemplateResponse(
+            request,
+            "manage.html",
+            {"listing": listing, "timeline": timeline},
+            headers={"Vary": "Accept"},
+        )
+    response.headers["Vary"] = "Accept"
     return {"listing": listing, "sightings": rows, "matches": matches}
 
 
@@ -252,8 +270,10 @@ def report(request: Request) -> Response:
 @app.exception_handler(404)
 async def not_found(request: Request, exc: HTTPException) -> Response:
     if wants_html(request):
-        message = "Объявление не найдено" if request.url.path.startswith("/p/") else (
-            "Страница не найдена"
+        message = (
+            "Объявление не найдено"
+            if request.url.path.startswith("/p/")
+            else "Страница не найдена"
         )
         return templates.TemplateResponse(
             request, "not_found.html", {"message": message}, status_code=404

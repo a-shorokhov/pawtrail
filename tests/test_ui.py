@@ -55,3 +55,26 @@ def test_card_negotiation_privacy_and_closure(api, photo) -> None:
     closed = api.get(path, headers=HTML)
     assert "Питомец найден, сбор наблюдений закрыт" in closed.text
     assert "/sightings" not in closed.text
+
+
+def test_private_map_html(api, photo) -> None:
+    links = api.post(
+        "/listings",
+        data=dict(species="cat", description="Белые лапы", area_lat=54.12345, area_lng=33),
+        files={"photo": ("cat.png", photo)},
+    ).json()
+    path = links["manage_url"]
+    assert api.get(path, headers=HTML).headers["referrer-policy"] == "no-referrer"
+    assert "Откликов пока нет" in api.get(path, headers=HTML).text
+    response = api.post(
+        links["public_url"] + "/sightings",
+        data=dict(lat=54.12, lng=33, seen_at="2025-01-01T10:00Z", comment="<script>test</script>"),
+        files={"photo": ("cat.png", photo)},
+    )
+    assert response.status_code == 201
+    page = api.get(path, headers=HTML)
+    assert page.headers["cache-control"] == "no-store"
+    assert "&lt;script&gt;test&lt;/script&gt;" in page.text
+    assert path + "/sightings/1/photo" in page.text
+    assert api.get("/manage/no", headers=HTML).status_code == 404
+    assert "script&gt;test" not in api.get(links["public_url"], headers=HTML).text
