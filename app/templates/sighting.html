@@ -33,7 +33,13 @@
       <label>Комментарий<textarea name="comment" rows="2" placeholder="Куда побежал питомец?"></textarea></label>
       <label>Как с вами связаться<input name="contact" placeholder="Телефон или ник в мессенджере"></label>
     </details>
-    <p class="tip">{{ icon("lock") }}{% if listing %}Сообщение увидят только те, у кого есть личная ссылка на карту.{% else %}Если оставите контакт, его могут увидеть до трёх владельцев похожих животных и их помощники.{% endif %}</p>
+    {% if not listing %}
+    <label class="approx">
+      <input type="checkbox" name="allow_future" value="true">
+      <span>Разрешаю сравнивать фото с новыми объявлениями в течение 7 дней с момента встречи и передать отклик при совпадении.</span>
+    </label>
+    {% endif %}
+    <p class="tip">{{ icon("lock") }}{% if listing %}Сообщение увидят только те, у кого есть личная ссылка на карту.{% else %}Фото, место встречи и указанный контакт смогут увидеть до трёх владельцев похожих животных и те, кому они дали личную ссылку.{% endif %}</p>
     {{ fields.error("form") }}
     <button class="btn" type="submit" disabled>{{ 'Отправить владельцу' if listing else 'Сравнить по фото' }} {{ icon("arrow") }}</button>
   </div>

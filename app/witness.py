@@ -1,3 +1,4 @@
+import logging
 from contextlib import nullcontext
 from datetime import UTC, datetime
 from time import perf_counter
@@ -74,6 +75,16 @@ def cover(public_slug: str, db: Database) -> Response:
     return Response(download_photo(db, row["photo_path"]), media_type="image/jpeg")
 
 
+def checked_time(seen_at: str) -> str:
+    try:
+        when = datetime.fromisoformat(seen_at)
+        if when.tzinfo is None or when.astimezone(UTC) > datetime.now(UTC):
+            raise ValueError
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, "Укажите дату и время с часовым поясом, не в будущем.") from exc
+    return when.isoformat()
+
+
 def observation(
     lat: Annotated[float, Form(ge=-90, le=90)],
     lng: Annotated[float, Form(ge=-180, le=180)],
@@ -83,16 +94,10 @@ def observation(
     contact: Annotated[str, Form()] = "",
     comment: Annotated[str, Form()] = "",
 ) -> dict[str, Any]:
-    try:
-        when = datetime.fromisoformat(seen_at)
-        if when.tzinfo is None or when.astimezone(UTC) > datetime.now(UTC):
-            raise ValueError
-    except (ValueError, OverflowError) as exc:
-        raise HTTPException(422, "Укажите дату и время с часовым поясом, не в будущем.") from exc
     return dict(
         lat=lat,
         lng=lng,
-        seen_at=when.isoformat(),
+        seen_at=checked_time(seen_at),
         seen_at_approx=seen_at_approx,
         location_note=location_note.strip() or None,
         contact=contact.strip() or None,
@@ -156,20 +161,32 @@ def report_photo(
     fields: Observation,
     species: Annotated[Literal["cat", "dog"], Form()],
     photo: UploadFile,
+    allow_future: Annotated[bool, Form()] = False,
 ) -> dict[str, str]:
     jpeg = read_photo(photo)
     start = perf_counter()
     count = 0
+
+    def nearby() -> list[dict[str, Any]]:
+        return matcher.nearby(db, species, fields["lat"], fields["lng"], fields["seen_at"])
+
     try:
-        candidates = matcher.nearby(db, species, fields["lat"], fields["lng"])
+        candidates = nearby()
+        vector = encoder.encode(jpeg) if allow_future else None
         count = len(candidates)
-        selected, score = matcher.match(db, candidates, jpeg)
+        selected, score = matcher.match(db, candidates, jpeg, vector)
         with uploaded_photo(db, jpeg) as key:
             saved = (
                 db.rpc(
                     "submit_photo",
                     {
-                        "report": {**fields, "species": species, "photo_path": key},
+                        "report": {
+                            **fields,
+                            "species": species,
+                            "photo_path": key,
+                            "allow_future": allow_future,
+                            "photo_embedding": vector,
+                        },
                         "candidates": [{"id": i, "score": s} for i, s in selected],
                     },
                 )
@@ -194,6 +211,17 @@ def report_photo(
         ) from exc
 
     ids = saved["matched_listing_ids"]
+    # Cover listings committed between the initial scan and the report commit.
+    if vector is not None and len(ids) < 3:
+        try:
+            checked = {r["id"] for r in candidates}
+            fresh = [r for r in nearby() if r["id"] not in checked and r["lost_at"]]
+            extra, _ = matcher.match(db, fresh, jpeg, vector)
+            for lid, value in extra:
+                if matcher.suggest(db, lid, saved["sighting_id"], value):
+                    ids.append(lid)
+        except Exception:
+            logging.getLogger(__name__).warning("Не удалось перепроверить новые объявления")
     elapsed = round((perf_counter() - start) * 1000)
     log_event(
         db,

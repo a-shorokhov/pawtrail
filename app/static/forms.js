@@ -80,6 +80,19 @@ export function setupForm(form, onSuccess, readTime) {
       if (error) return show(field, error);
     }
     if (!fields.photo.files.length) data.delete("photo");
+    if (fields.lost_at) {
+      const input = fields.lost_at;
+      if (input.validity.badInput) return show("lost_at", "Укажите дату и время полностью.");
+      if (input.value) {
+        const lost = new Date(input.value);
+        if (!Number.isFinite(lost.getTime()) || lost > new Date()) {
+          return show("lost_at", "Укажите дату и время не в будущем.");
+        }
+        data.set("lost_at", lost.toISOString());
+      } else {
+        data.delete("lost_at");
+      }
+    }
     if (readTime) {
       const time = readTime();
       if (!time || time > new Date()) return show("seen_at", "Укажите дату и время не в будущем.");

@@ -23,6 +23,27 @@ def memory_db(tables: dict) -> Client:
                 return httpx.Response(200, json={"Key": key})
             return httpx.Response(200, content=photos[key])
         table = path.split("/")[-1]
+        if table == "suggest_recent":
+            body = json.loads(req.content)
+            lid, sid = body["target"], body["observation"]
+            rows = tables["match_suggestions"]
+            recipients = [r["listing_id"] for r in rows if r["sighting_id"] == sid]
+            if (
+                lid in recipients
+                or len(recipients) >= 3
+                or tables["listings"][lid - 1]["status"] != "active"
+            ):
+                return httpx.Response(200, json=False)
+            rows.append(
+                dict(
+                    id=len(rows) + 1,
+                    listing_id=lid,
+                    sighting_id=sid,
+                    owner_verdict="pending",
+                    similarity_score=body["score"],
+                )
+            )
+            return httpx.Response(200, json=True)
         if table == "submit_photo":
             body = json.loads(req.content)
             sid = len(tables["sightings"]) + 1
@@ -56,11 +77,16 @@ def memory_db(tables: dict) -> Client:
             r
             for r in rows
             if all(
-                str(r[k]) == v[3:]
+                str(r.get(k, "")).lower() == v[3:].lower()
+                if k == "allow_future"
+                else str(r[k]) == v[3:]
                 for k, v in params.items()
                 if v.startswith("eq.") and "." not in k
             )
         ]
+        if params.get("seen_at", "").startswith("gte."):
+            since = datetime.fromisoformat(params["seen_at"][4:])
+            found = [r for r in found if datetime.fromisoformat(r["seen_at"]) >= since]
         if req.method == "PATCH":
             for r in found:
                 r.update(json.loads(req.content))

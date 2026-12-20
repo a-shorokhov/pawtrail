@@ -11,13 +11,13 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from supabase import Client
 
-from app import encoder
+from app import encoder, matcher
 from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
 from app.storage import download_photo, uploaded_photo
 from app.submissions import guard
 from app.views import templates, wants_html
-from app.witness import read_photo, report_opened, router
+from app.witness import checked_time, read_photo, report_opened, router
 
 ROOT = Path(__file__).parent
 logging.getLogger("uvicorn.access").addFilter(PrivatePathFilter())
@@ -87,9 +87,7 @@ def browse_listings(
 ) -> dict[str, Any] | Response:
     offset = (page - 1) * PAGE_SIZE
     query = (
-        db.table("listings")
-        .select("public_slug,species,title,description")
-        .eq("status", "active")
+        db.table("listings").select("public_slug,species,title,description").eq("status", "active")
     )
     if species:
         query = query.eq("species", species)
@@ -119,7 +117,9 @@ def create_listing(
     area_lng: Annotated[float, Form(ge=-180, le=180)],
     photo: UploadFile,
     title: Annotated[str, Form()] = "",
+    lost_at: Annotated[str, Form()] = "",
 ) -> dict[str, str]:
+    lost = checked_time(lost_at) if lost_at else None
     if not description.strip():
         raise HTTPException(422, "Укажите приметы.")
     jpeg = read_photo(photo)
@@ -144,6 +144,7 @@ def create_listing(
                     "public_slug": slug,
                     "owner_token": token,
                     "search_radius_km": 5.0,
+                    "lost_at": lost,
                 }
             )
             .execute()
@@ -155,7 +156,17 @@ def create_listing(
         species=species,
         search_radius_km=5.0,
     )
-    return {"public_url": f"/p/{slug}", "manage_url": f"/manage/{token}"}
+    links = {"public_url": f"/p/{slug}", "manage_url": f"/manage/{token}"}
+    if lost:
+        try:
+            if embedding is None:
+                raise encoder.Unavailable("model")
+            matcher.match_recent(db, result.data[0])
+        except Exception:
+            # Publication is committed. Never lose the private URL or delete its photo.
+            logging.getLogger(__name__).warning("Проверка прошлых наблюдений не завершена")
+            links["message"] = "Объявление создано. Не удалось проверить все ранние фото."
+    return links
 
 
 def owned_listing(db: Client, token: str) -> dict[str, Any]:
@@ -308,9 +319,7 @@ def report(request: Request) -> Response:
 async def not_found(request: Request, exc: HTTPException) -> Response:
     if wants_html(request):
         message = (
-            "Объявление не найдено"
-            if request.url.path.startswith("/p/")
-            else "Страница не найдена"
+            "Объявление не найдено" if request.url.path.startswith("/p/") else "Страница не найдена"
         )
         return templates.TemplateResponse(
             request, "not_found.html", {"message": message}, status_code=404

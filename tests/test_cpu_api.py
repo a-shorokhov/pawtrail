@@ -80,3 +80,12 @@ def test_instruction_is_data(
     assert tables["sightings"][0].get(field) == (None if field == "pixels" else instruction)
     assert instruction not in str(tables["events"])
     print(field, response.status_code, response.json()["status"])
+
+
+def test_real_reverse_match(cpu: TestClient) -> None:
+    from tests.test_reverse import ago, create, witness
+
+    image = picture()
+    assert witness(cpu, image)["status"] == "empty"
+    links = create(cpu, image, ago(2))
+    assert len(cpu.get(links["manage_url"]).json()["matches"]) == 1

@@ -17,6 +17,11 @@
       </label>
     </div>
     <div class="stack">
+      <label>Когда пропал питомец?
+        <input type="datetime-local" name="lost_at" aria-describedby="lost-help error-lost_at">
+        <small id="lost-help">Укажите хотя бы примерное время, чтобы проверить фото очевидцев за последние 7 дней. Учтём только встречи с момента пропажи.</small>
+      </label>
+      {{ fields.error("lost_at") }}
       {{ fields.map_widget("Где пропал питомец?", "area_") }}
       <p class="tip">{{ icon("lock") }}В объявлении виден только примерный район. Не указывайте личные данные в приметах.</p>
       {{ fields.error("form") }}
