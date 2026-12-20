@@ -1,0 +1,33 @@
+{% from "icons.html" import icon %}
+<div id="entries" data-active="{{ 'yes' if listing.status == 'active' else 'no' }}">
+    {% for item in timeline %}
+    <article class="entry {{ 'suggestion' if item.match_id else 'direct' }}" data-lat="{{ item.lat }}" data-lng="{{ item.lng }}">
+      <div class="info {% if item.match_id %}suggestion{% endif %}">
+        <h3><span>{{ loop.index }}</span>{{ 'Возможное совпадение' if item.match_id else 'По объявлению' }}</h3>
+        <time datetime="{{ item.seen_at }}">{{ item.seen_at }}</time>{% if item.seen_at_approx %} (примерно){% endif %}
+        {% if item.has_photo %}
+          <button class="thumb" aria-label="Увеличить фото"><img loading="lazy" src="{{ request.url.path }}/sightings/{{ item.id }}/photo" alt="Фото очевидца"></button>
+        {% endif %}
+        {% if item.location_note %}<p><strong>{{ item.location_note }}</strong></p>{% endif %}
+        {% if item.comment %}<p>{{ item.comment }}</p>{% endif %}
+        {% if item.contact %}<p>Для связи — {{ item.contact }}</p>{% endif %}
+      </div>
+      <button class="plain point">{{ icon('pin') }}Показать на карте</button>
+      {% if item.match_id %}
+      <div class="verdict" data-match="{{ item.match_id }}">
+        {% for value, label in [('possible','Похоже на моего'),('not_mine','Не мой')] %}
+          <button class="btn compact outline" aria-pressed="{{ 'true' if item.verdict == value else 'false' }}" value="{{ value }}">{{ label }}</button>
+        {% endfor %}
+        <small aria-live="polite">{% if item.verdict != 'pending' %}Оценка сохранена{% else %}Проверьте фото. Оценка не закрывает поиск.{% endif %}</small>
+        <div role="alert"></div>
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="empty">
+      {{ icon("map") }}
+      <h3>Откликов пока нет</h3>
+      {% if listing.status == "active" %}<p>Поделитесь объявлением в районном чате. Новые отметки появятся здесь автоматически.</p>{% endif %}
+    </div>
+    {% endfor %}
+</div>

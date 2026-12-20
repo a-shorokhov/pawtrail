@@ -102,3 +102,22 @@ def test_review_controls_only_on_owner_page(
     assert 'value="possible"' in owner and 'value="not_mine"' in owner
     assert "Новое сообщение" not in api.get(links["public_url"], headers=HTML).text
     assert "Старое сообщение" not in api.get(links["public_url"], headers=HTML).text
+
+
+def test_feed_refresh_is_private_and_not_a_visit(
+    api: TestClient, photo: bytes, tables: dict
+) -> None:
+    from tests.test_p1_api import POINT, publish
+
+    owner = publish(api, photo)
+    path = owner["manage_url"] + "?refresh=true"
+    assert "Откликов пока нет" in api.get(path, headers=HTML).text
+    api.post(owner["public_url"] + "/sightings", data=POINT)
+    events = len(tables["events"])
+    fragment = api.get(path, headers=HTML)
+    assert 'id="entries"' in fragment.text and "private-note" in fragment.text
+    assert fragment.headers["cache-control"] == "no-store"
+    assert len(tables["events"]) == events
+    other = publish(api, photo)
+    assert "private-note" not in api.get(other["manage_url"] + "?refresh=true", headers=HTML).text
+    assert api.get("/manage/invalid?refresh=true", headers=HTML).status_code == 404

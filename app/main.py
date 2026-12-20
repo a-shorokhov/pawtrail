@@ -174,7 +174,7 @@ def owned_listing(db: Client, token: str) -> dict[str, Any]:
 
 @app.get("/manage/{owner_token}", response_model=dict[str, Any])
 def manage(
-    request: Request, response: Response, owner_token: str, db: Database
+    request: Request, response: Response, owner_token: str, db: Database, refresh: bool = False
 ) -> dict[str, Any] | Response:
     listing = owned_listing(db, owner_token)
     rows = (
@@ -200,13 +200,14 @@ def manage(
         .execute()
         .data
     )
-    log_event(
-        db,
-        "owner_map_opened",
-        listing_id=listing["id"],
-        sightings_count=len(rows),
-        matches_count=len(matches),
-    )
+    if not refresh:
+        log_event(
+            db,
+            "owner_map_opened",
+            listing_id=listing["id"],
+            sightings_count=len(rows),
+            matches_count=len(matches),
+        )
     if wants_html(request):
         timeline = rows + [
             dict(
@@ -217,7 +218,7 @@ def manage(
         timeline.sort(key=lambda row: datetime.fromisoformat(row["seen_at"]), reverse=True)
         return templates.TemplateResponse(
             request,
-            "manage.html",
+            "feed.html" if refresh else "manage.html",
             {"listing": listing, "timeline": timeline},
             headers={"Vary": "Accept"},
         )
