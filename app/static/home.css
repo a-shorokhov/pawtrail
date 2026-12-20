@@ -133,16 +133,17 @@ details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch
 }
 @media (max-width: 720px) {
   .home .wrap:not(.mast) { width: 90% }
-  .stage { display: flex; flex-direction: column; padding: 1rem 0 3rem }
+  .stage { grid-template-columns: 100%; justify-items: center; padding: 1rem 0 3rem }
   .intro { display: contents }
   .intro h1 { order: 1; align-self: center; text-align: center; font-size: min(10.55vw,3.25rem); max-width: 9em; line-height: 1.14 }
   .intro h1 br { display: none }
   .intro h1 em { font-size: 1.32em; margin: 0 0 .18em .02em }
-  .art { order: 2; width: min(79vw, 21rem); margin: 1rem 0 .6rem }
+  .art { grid-area: 2 / 1; width: min(79vw, 21rem); margin: 1rem 0 .6rem }
   .intro p { order: 3; margin-top: 1rem; text-align: center; text-wrap: balance }
   .choices { order: 4; margin-top: 1.3rem; width: min(100%,23rem) }
   .intro .promise { order: 5; margin-top: 1.3rem; font-size: .86rem }
-  .route { width: 165%; height: 51%; top: 12%; left: -33% }
+  /* Keep the trail tied to the portraits even when the copy wraps. */
+  .route { grid-area: 2 / 1 / 3 / 2; width: 165%; height: 124%; top: -15%; left: -33% }
   .closing .wrap { align-items: start; flex-direction: column }
 }
 @media (max-width: 370px) {
@@ -155,7 +156,6 @@ details[open] p { padding: 0 2rem 1.55rem 0; font-size: 1.06rem; max-width: 56ch
   .intro p { margin-top: .8rem; font-size: .96rem }
   .choices { margin-top: .95rem }
   .choices .btn { min-height: 3.2rem }
-  .route { top: 10%; height: 50% }
 }
 
 .browse-link { display: none }
