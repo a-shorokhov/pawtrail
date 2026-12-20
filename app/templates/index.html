@@ -6,31 +6,27 @@
 {% block page %}home{% endblock %}
 {% block content %}
 <section class="hero">
-  <div class="scene" aria-hidden="true">
-    <svg class="route" viewBox="0 0 1440 720" preserveAspectRatio="none">
-      {% set route = "M-20 99C146 95 265 144 205 302S147 622 352 625C519 627 499 516 443 560S484 711 678 666 863 581 1002 604 1240 592 1261 467 1116 224 1266 140 1445 132 1470 100" %}
+  <div class="wrap stage">
+    <svg class="route" viewBox="0 0 1440 760" preserveAspectRatio="none" aria-hidden="true">
+      {% set route = "M-140 667 C110 640 215 765 449 695 C642 654 646 596 597 622 S603 741 730 690 Q814 659 845 555 S779 199 1132 204 S1334 54 1254 134 S1465 388 1600 183" %}
       <mask id="route-reveal">
-        <path d="{{ route }}" pathLength="1" stroke="white" stroke-width="4" stroke-dasharray="1" stroke-linecap="butt"/>
+        <path d="{{ route }}" pathLength="1" stroke="white" stroke-width="5" stroke-dasharray="1" stroke-linecap="butt"/>
       </mask>
       <path d="{{ route }}" mask="url(#route-reveal)" stroke-dasharray="8 10"/>
     </svg>
-    {% for animal, name in [('dog','Ричи'),('cat','Луна')] %}
-    <figure class="print {{ animal }}">
-      <img src="/static/photos/{{ animal }}.webp" width="800" height="860" fetchpriority="high" alt="">
-      <figcaption>{{ name }} {{ icon("heart") }}</figcaption>
-    </figure>
-    {% endfor %}
-  </div>
-  <div class="intro">
-    <h1>Поможем питомцу<br>вернуться <span>домой<svg aria-hidden="true" viewBox="0 0 254 18" preserveAspectRatio="none"><path d="M3 15Q93 -7 249 9Q257 11 248 13Q140 6 9 18Q0 19 3 15"/></svg></span></h1>
-    <p>Создайте объявление или сообщите, где видели кошку или собаку. Все отметки соберутся на&nbsp;личной карте владельца.</p>
-    <div class="choices">
-      <a class="btn" href="/listings/new">{{ icon("search") }}У меня пропал питомец</a>
-      <a class="btn outline" href="/report">{{ icon("pin") }}Я видел питомца на улице</a>
+    <div class="intro">
+      <h1>Поможем <br>найти дорогу <br><em>домой<svg aria-hidden="true" viewBox="0 0 350 30" preserveAspectRatio="none">
+        <path d="M5 25Q156 -2 341 15Q352 17 338 21C208 13 86 20 9 29Q-3 29 5 25Z"/>
+      </svg></em></h1>
+      <p>Потеряли питомца или видели его на&nbsp;улице? Отметки соседей соберутся на&nbsp;личной карте владельца.</p>
+      <div class="choices">
+        <a class="btn" href="/listings/new">{{ icon("search") }}У меня пропал питомец</a>
+        <a class="btn outline" href="/report">{{ icon("pin") }}Я видел питомца на улице</a>
+      </div>
+      <p class="promise">{{ icon("lock") }} Бесплатно и без регистрации</p>
     </div>
-    <p class="promise">{{ icon("lock") }} Бесплатно и без регистрации</p>
+    {% include "portraits.html" %}
   </div>
-  <a class="explore" href="#how">{{ icon("down") }}Как это работает</a>
 </section>
 <section class="how" id="how">
   <div class="wrap split">

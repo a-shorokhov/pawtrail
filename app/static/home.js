@@ -8,23 +8,19 @@ buttons.forEach(button => button.onclick = () => {
   });
 });
 
-const hero = document.querySelector(".hero");
-const allowTilt = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-function updateTilt() {
-  if (!allowTilt.matches) {
-    hero.onpointermove = hero.onpointerleave = null;
-    hero.style.removeProperty("--tilt");
-    return;
-  }
-  hero.onpointermove = event => {
-    const x = event.clientX / hero.offsetWidth - .5;
-    const y = event.clientY / hero.offsetHeight - .5;
-    hero.style.setProperty("--tilt", (x * 3 + y * 1.6) + "deg");
-  };
-  hero.onpointerleave = () => hero.style.setProperty("--tilt", "0deg");
-}
-updateTilt();
-allowTilt.addEventListener("change", updateTilt);
+const stage = document.querySelector(".stage");
+const art = document.querySelector(".art");
+const tilt = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+stage.addEventListener("pointermove", event => {
+  if (!tilt.matches || event.pointerType === "touch") return;
+  const box = stage.getBoundingClientRect();
+  art.style.setProperty("--x", 2 * (event.clientX - box.left) / box.width - 1);
+  art.style.setProperty("--y", 2 * (event.clientY - box.top) / box.height - 1);
+});
+stage.addEventListener("pointerleave", () => {
+  art.style.removeProperty("--x");
+  art.style.removeProperty("--y");
+});
 
 const observer = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
