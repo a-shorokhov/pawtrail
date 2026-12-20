@@ -1,13 +1,14 @@
 {% extends "map_page.html" %}
 {% import "fields.html" as fields with context %}
+{% from "icons.html" import brush %}
 {% block title %}Сообщить о встрече · Где видели питомца{% endblock %}
 {% block panel %}
 <div id="editor">
   <a class="back" href="/">{{ icon("back") }}На главную</a>
-  <h1>Я видел питомца на улице</h1>
-  <p class="lead">Сравним фото с объявлениями в радиусе 5 км. Если найдём похожих питомцев, передадим сообщение их владельцам.</p>
+  <h1>Я видел питомца <em>на улице{{ brush() }}</em></h1>
+  <p class="lead">Сравним фото с объявлениями в радиусе 5 км. Нет снимка? <a href="/listings">Найдите питомца в списке</a> и сообщите о встрече.</p>
   {% include "sighting.html" %}
 </div>
 {% include "thanks.html" %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/sighting_form.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/sighting_form.js?v=3"></script>{% endblock %}

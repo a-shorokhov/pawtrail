@@ -1,10 +1,11 @@
 {% extends "map_page.html" %}
 {% import "fields.html" as fields with context %}
+{% from "icons.html" import brush %}
 {% block title %}Создать объявление · Где видели питомца{% endblock %}
 {% block panel %}
 <div id="editor">
   <a class="back" href="/">{{ icon("back") }}На главную</a>
-  <h1>У меня пропал питомец</h1>
+  <h1>У меня пропал <em>питомец{{ brush() }}</em></h1>
   <p class="lead">Объявление появится в <a href="/listings" target="_blank" rel="noopener">общем списке</a>. Проверьте, что на фото и в тексте нет адреса и контактов.</p>
   <form class="panel columns" action="/listings" method="post" enctype="multipart/form-data" novalidate>
     <div class="stack">
@@ -15,25 +16,26 @@
         <textarea required name="description" rows="3" placeholder="Какой окрас, размер, что на ошейнике?" aria-describedby="error-description"></textarea>
         {{ fields.error("description") }}
       </label>
+      <div class="field loss">
+        <label for="lost-at">Когда пропал питомец? <small>по желанию</small></label>
+        <input id="lost-at" type="datetime-local" name="lost_at" aria-describedby="lost-help error-lost_at">
+        <small id="lost-help">Можно указать примерное время. Проверим снимки за последние 7 дней, сделанные после пропажи.</small>
+        {{ fields.error("lost_at") }}
+      </div>
     </div>
     <div class="stack">
-      <label>Когда пропал питомец?
-        <input type="datetime-local" name="lost_at" aria-describedby="lost-help error-lost_at">
-        <small id="lost-help">Укажите хотя бы примерное время, чтобы проверить фото очевидцев за последние 7 дней. Учтём только встречи с момента пропажи.</small>
-      </label>
-      {{ fields.error("lost_at") }}
       {{ fields.map_widget("Где пропал питомец?", "area_") }}
-      <p class="tip">{{ icon("lock") }}В объявлении виден только примерный район. Не указывайте личные данные в приметах.</p>
+      <p class="tip">{{ icon("lock") }}В объявлении покажем только примерный район. Точная точка и отклики останутся на личной карте.</p>
       {{ fields.error("form") }}
       <button class="btn" type="submit" disabled>Создать объявление {{ icon("arrow") }}</button>
     </div>
   </form>
 </div>
 {% call fields.success() %}
-  <p>У вас две ссылки. Сохраните личную, прежде чем закрыть эту страницу.</p>
+  <p id="publication">Объявление появилось в общем списке. Сохраните личную ссылку, прежде чем закрыть страницу.</p>
   {% for kind, title, caption in [
     ('manage','Личная карта','Сохраните у себя. Любой, у кого есть эта ссылка, сможет увидеть отклики и закрыть поиск. Восстановить ссылку нельзя.'),
-    ('public','Объявление для чатов','Поделитесь этой ссылкой с соседями и друзьями.')
+    ('public','Публичное объявление','Поделитесь этой ссылкой с соседями и друзьями.')
   ] %}
   <section class="share {{ kind }}">
     <h2>{{ icon('lock' if kind == 'manage' else 'pin') }}{{ title }}</h2>
@@ -47,4 +49,4 @@
   {% endfor %}
 {% endcall %}
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/create.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/create.js?v=3"></script>{% endblock %}

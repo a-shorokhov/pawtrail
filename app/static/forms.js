@@ -99,7 +99,8 @@ export function setupForm(form, onSuccess, readTime) {
       data.set("seen_at", time.toISOString());
     }
     submit.disabled = true;
-    submit.textContent = "Отправляем…";
+    submit.textContent = data.has("lost_at") ? "Публикуем и проверяем фото…"
+      : fields.allow_future ? "Сравниваем фото…" : "Отправляем…";
     form.setAttribute("aria-busy", "true");
     try {
       const response = await fetch(form.action, {
@@ -113,7 +114,7 @@ export function setupForm(form, onSuccess, readTime) {
       const success = document.getElementById("success");
       const heading = success.querySelector("h1");
       heading.textContent = result.message || "Объявление создано";
-      onSuccess?.(result);
+      onSuccess?.(result, data);
       document.getElementById("editor").remove();
       success.hidden = false;
       heading.focus({preventScroll: true});

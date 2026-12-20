@@ -34,12 +34,13 @@
       <label>Как с вами связаться<input name="contact" placeholder="Телефон или ник в мессенджере"></label>
     </details>
     {% if not listing %}
-    <label class="approx">
-      <input type="checkbox" name="allow_future" value="true">
-      <span>Разрешаю сравнивать фото с новыми объявлениями в течение 7 дней с момента встречи и передать отклик при совпадении.</span>
+    <label class="future">
+      <input type="checkbox" name="allow_future" value="true" aria-describedby="future-help">
+      <span>Сравнивать и с новыми объявлениями</span>
+      <small id="future-help">Разрешаю сравнивать фото в течение 7 дней с момента встречи и передать отклик при совпадении.</small>
     </label>
     {% endif %}
-    <p class="tip">{{ icon("lock") }}{% if listing %}Сообщение увидят только те, у кого есть личная ссылка на карту.{% else %}Фото, место встречи и указанный контакт смогут увидеть до трёх владельцев похожих животных и те, кому они дали личную ссылку.{% endif %}</p>
+    <p class="tip">{{ icon("lock") }}{% if listing %}Сообщение увидят только те, у кого есть личная ссылка на карту.{% else %}Фото, место и контакт будут доступны по личным ссылкам максимум трёх владельцев похожих питомцев.{% endif %}</p>
     {{ fields.error("form") }}
     <button class="btn" type="submit" disabled>{{ 'Отправить владельцу' if listing else 'Сравнить по фото' }} {{ icon("arrow") }}</button>
   </div>

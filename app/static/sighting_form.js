@@ -6,6 +6,14 @@ const date = form.querySelector("[type=date]");
 const time = form.querySelector("[type=time]");
 const shortcuts = form.querySelectorAll("[data-minutes]");
 
+const week = 7 * 24 * 60 * 60 * 1000;
+const consent = form.elements.allow_future;
+const help = document.getElementById("future-help");
+const terms = help?.textContent;
+function meeting() {
+  return new Date(date.value + "T" + time.value);
+}
+
 function fillTime(minutes) {
   const local = new Date(Date.now() - minutes * 60000);
   const two = n => String(n).padStart(2, "0");
@@ -15,13 +23,42 @@ function fillTime(minutes) {
   shortcuts.forEach(button => button.setAttribute("aria-pressed", Number(button.dataset.minutes) === minutes));
 }
 for (const input of [date, time]) {
-  input.oninput = () => shortcuts.forEach(button => button.setAttribute("aria-pressed", "false"));
+  input.oninput = () => {
+    shortcuts.forEach(button => button.setAttribute("aria-pressed", "false"));
+    if (!consent) return;
+    consent.disabled = meeting().getTime() <= Date.now() - week;
+    if (consent.disabled) consent.checked = false;
+    help.textContent = consent.disabled
+      ? "С момента встречи прошло 7 дней. Сравним фото только с текущими объявлениями."
+      : terms;
+  };
 }
 shortcuts.forEach(button => button.onclick = () => fillTime(Number(button.dataset.minutes)));
+function showOutcome(result, data) {
+  const note = document.getElementById("outcome");
+  if (!result.status) {
+    note.textContent = "Место и время встречи появятся на личной карте владельца.";
+    return;
+  }
+  const matched = result.status === "matched";
+  const heading = document.querySelector("#success h1");
+  heading.textContent = matched ? "Отклик передан" : "Совпадений пока нет";
+  note.textContent = matched
+    ? "Владельцы похожих питомцев смогут проверить фотографию на своей карте."
+    : "Среди активных объявлений поблизости похожих питомцев не нашли.";
+  if (data.has("allow_future")) {
+    const until = new Date(Date.parse(data.get("seen_at")) + week);
+    if (until > new Date()) {
+      const end = until.toLocaleString("ru-RU", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+      note.textContent += " До " + end + " снимок может участвовать в проверке новых объявлений.";
+    }
+  }
+}
+
 function startForm() {
   fillTime(0);
-  setupForm(form, null, () => {
-    const value = new Date(date.value + "T" + time.value);
+  setupForm(form, showOutcome, () => {
+    const value = meeting();
     return date.value && time.value && Number.isFinite(value.getTime()) ? value : null;
   });
 }

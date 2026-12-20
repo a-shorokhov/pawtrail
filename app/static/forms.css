@@ -149,3 +149,43 @@ textarea { resize: vertical; min-height: 5rem }
   #direct .extras summary { font-size: .92rem }
   #direct .extras small { display: block }
 }
+
+#editor > h1 { font-weight: 760; letter-spacing: -.055em }
+#editor > h1 em {
+  display: inline-block; white-space: nowrap; position: relative; margin-bottom: .28em;
+  color: var(--accent); font: 700 1.32em/.82 Caveat,cursive; letter-spacing: -.04em; rotate: -4deg;
+}
+#editor > h1 em svg {
+  position: absolute; width: 100%; height: .2em; bottom: -.27em; left: 3%; fill: currentColor;
+  animation: ink .55s .22s var(--ease) both;
+}
+.lead a { font-weight: 580; color: var(--green) }
+.workspace .btn { border-radius: 2rem }
+.workspace form.panel { position: relative }
+.workspace form.panel::before {
+  content: ""; position: absolute; width: 6rem; height: 1.6rem; top: -.8rem; right: 7%; rotate: 5deg;
+  background: #e8c58ace url(paper.svg); background-blend-mode: multiply;
+  clip-path: polygon(0 0,100% 0,98% 20%,100% 28%,99% 54%,100% 85%,98% 100%,0 100%,2% 78%,0 55%,1% 27%);
+}
+.loss label { display: block }
+.loss label small { margin-left: .35rem; white-space: nowrap }
+.loss input[type] { min-height: 3rem; min-width: 0; appearance: none }
+.loss small, .future small { line-height: 1.38 }
+.future {
+  display: grid; grid-template-columns: auto 1fr; gap: .32rem .75rem; align-items: start;
+  border: 1px solid var(--line); padding: 1rem; border-radius: .85rem; cursor: pointer;
+  transition: background-color .22s, border-color .22s;
+}
+.future:has(:checked) { background: #f1f8d8; border-color: #9bab61 }
+.future input { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--green) }
+.future small { grid-column: 2 }
+@media (min-width: 801px) {
+  form[action="/listings"] .map { height: clamp(16rem,35svh,23rem) }
+  .sighting .stack:first-child .map { height: clamp(14rem,31svh,19rem) }
+}
+@media (max-width: 800px) {
+  .workspace form.panel::before { width: 4.2rem; height: 1.15rem; top: -.55rem }
+  #editor > h1 { font-size: clamp(1.7rem, 7vw, 2.4rem) }
+  .lead { margin-block: .65rem 1.65rem }
+  .future { padding: .8rem; font-size: .97rem }
+}
