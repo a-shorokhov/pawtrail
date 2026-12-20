@@ -98,7 +98,7 @@ export function setupForm(form, onSuccess, readTime) {
       const heading = success.querySelector("h1");
       heading.textContent = result.message || "Объявление создано";
       onSuccess?.(result);
-      document.getElementById("editor").hidden = true;
+      document.getElementById("editor").remove();
       success.hidden = false;
       heading.focus({preventScroll: true});
       window.scrollTo({top: 0, behavior: "instant"});

@@ -1,0 +1,37 @@
+<form class="panel columns sighting" action="{{ request.url.path ~ '/sightings' if listing else '/sightings/photo' }}" method="post" enctype="multipart/form-data" novalidate>
+  <div class="stack">
+    {% if not listing %}
+      {{ fields.species() }}
+      {{ fields.photo() }}
+      {{ fields.map_widget("Место встречи") }}
+    {% else %}
+      {{ fields.map_widget("Место встречи", lat=listing.area_lat, lng=listing.area_lng, zoom=15) }}
+    {% endif %}
+    <label><span>Ориентир <small>по желанию</small></span><input name="location_note" placeholder="Например, у входа в аптеку"></label>
+  </div>
+  <div class="stack">
+    <fieldset class="field">
+      <legend>Когда вы видели питомца?</legend>
+      <div class="quick">
+        {% for minutes, label in [(0,'Только что'), (15,'15 мин назад'), (60,'Час назад')] %}
+          <button type="button" data-minutes="{{ minutes }}" aria-pressed="false">{{ label }}</button>
+        {% endfor %}
+      </div>
+      <div class="times">
+        <label>Дата<input type="date" required aria-describedby="error-seen_at"></label>
+        <label>Время<input type="time" required aria-describedby="error-seen_at"></label>
+      </div>
+      {{ fields.error("seen_at") }}
+      <label class="approx"><input type="checkbox" name="seen_at_approx" value="true">Примерное время</label>
+    </fieldset>
+    <details class="extras">
+      <summary>{{ "Фото, комментарий и контакт" if listing else "Комментарий и контакт" }} <small>по желанию</small></summary>
+      {% if listing %}{{ fields.photo(false) }}{% endif %}
+      <label>Комментарий<textarea name="comment" rows="2" placeholder="Куда побежал питомец?"></textarea></label>
+      <label>Как с вами связаться<input name="contact" placeholder="Телефон или ник в мессенджере"></label>
+    </details>
+    <p class="tip">{{ icon("lock") }}{% if listing %}Сообщение увидят только те, у кого есть личная ссылка на карту.{% else %}Если оставите контакт, его могут увидеть до трёх владельцев похожих животных и их помощники.{% endif %}</p>
+    {{ fields.error("form") }}
+    <button class="btn" type="submit" disabled>{{ 'Отправить владельцу' if listing else 'Сравнить по фото' }} {{ icon("arrow") }}</button>
+  </div>
+</form>

@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from time import perf_counter
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, UploadFile
 from postgrest.exceptions import APIError
 from supabase import Client
 
@@ -11,6 +11,7 @@ from app import encoder, matcher
 from app.db import get_db, log_event
 from app.storage import InvalidPhoto, download_photo, prepare_photo, uploaded_photo
 from app.submissions import guard
+from app.views import templates, wants_html
 
 router = APIRouter()
 Database = Annotated[Client, Depends(get_db)]
@@ -31,8 +32,21 @@ def public_listing(db: Client, slug: str) -> dict[str, Any]:
     return rows[0]
 
 
-@router.get("/p/{public_slug}")
-def card(public_slug: str, db: Database) -> dict[str, Any]:
+@router.get("/p/{public_slug}", response_model=dict[str, Any])
+def card(
+    request: Request, response: Response, public_slug: str, db: Database
+) -> dict[str, Any] | Response:
+    headers = {"Vary": "Accept", "Cache-Control": "no-store"}
+    data = card_data(db, public_slug)
+    if wants_html(request):
+        return templates.TemplateResponse(
+            request, "public_listing.html", {"listing": data}, headers=headers
+        )
+    response.headers.update(headers)
+    return data
+
+
+def card_data(db: Client, public_slug: str) -> dict[str, Any]:
     row = public_listing(db, public_slug)
     if row["status"] != "active":
         return {"status": "closed", "message": CLOSED}
@@ -207,5 +221,4 @@ def report_photo(
 
 
 def report_opened(db: Database) -> None:
-    """Attach as a dependency to the HTML GET /report when the screen is added."""
     log_event(db, "sighting_form_opened", source_type="homepage_ai", listing_id=None)

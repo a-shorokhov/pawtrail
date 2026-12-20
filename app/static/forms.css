@@ -84,3 +84,43 @@ textarea { resize: vertical; min-height: 5rem }
   .stack { gap: 1rem }
   .map { height: 15rem }
 }
+.cover { width: 100%; max-height: 65svh; align-self: center; object-fit: contain; border-radius: 1rem; background: var(--paper) }
+.description { font-size: 1.15rem; overflow-wrap: anywhere; white-space: pre-line }
+#listing .btn { margin-top: auto }
+#listing .map { height: 14rem }
+#direct h1:focus { outline: none }
+.sighting .map { height: 14rem }
+#direct .map { height: 18rem }
+.quick, .times { display: grid; gap: .5rem; grid-template-columns: repeat(3,1fr) }
+.quick button { padding: .5rem .3rem; min-height: 44px; border: 1px solid var(--line); font-size: .94rem; font-weight: 560; border-radius: .75rem; transition: background .2s }
+.quick button:hover, .quick [aria-pressed=true] { background: var(--mint); border-color: var(--green) }
+.times { grid-template-columns: 1.35fr 1fr; margin-top: .25rem }
+.times label { min-width: 0 }
+.times input[type] { min-height: 3.2rem; padding: .6rem; appearance: none }
+.approx { display: flex; align-items: center; font-weight: 450; cursor: pointer; min-height: 44px }
+.approx input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--green) }
+.extras { padding: .65rem 0; border-block: 1px solid var(--line) }
+.extras summary { padding-block: .4rem; cursor: pointer; font-weight: 620 }
+.extras label { margin: 1rem 0 .4rem; animation: enter .28s var(--ease) }
+@media (max-width: 800px) {
+  #listing .cover { max-height: 34svh }
+  #listing .map { height: 10rem }
+  #listing .stack, .sighting .stack, .sighting, #listing { gap: .9rem }
+  #direct .map, .sighting .map { height: 12rem }
+  .quick button { font-size: .84rem }
+  .sighting .upload { padding-block: .75rem }
+  .times input[type] { padding-inline: .35rem; font-size: .95rem }
+  .sighting .tip { font-size: .86rem }
+}
+#direct h1 { margin-bottom: 1.25rem }
+@media (max-width: 800px) {
+  #direct .back { margin: 0 }
+  #direct h1 { margin-bottom: .75rem; font-size: 1.75rem }
+  #direct .panel { padding: .8rem 1rem }
+  #direct .stack, #direct .sighting { gap: .65rem }
+  #direct .map { height: clamp(9rem,20svh,12rem) }
+  #direct .tip { display: none }
+  #direct .extras { padding-block: .35rem }
+  #direct .extras summary { font-size: .92rem }
+  #direct .extras small { display: block }
+}

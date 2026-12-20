@@ -15,8 +15,8 @@ from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
 from app.storage import download_photo, uploaded_photo
 from app.submissions import guard
-from app.views import templates
-from app.witness import read_photo, router
+from app.views import templates, wants_html
+from app.witness import read_photo, report_opened, router
 
 ROOT = Path(__file__).parent
 logging.getLogger("uvicorn.access").addFilter(PrivatePathFilter())
@@ -242,3 +242,20 @@ def home(request: Request) -> Response:
 @app.get("/listings/new", include_in_schema=False)
 def new_listing(request: Request) -> Response:
     return templates.TemplateResponse(request, "create.html")
+
+
+@app.get("/report", dependencies=[Depends(report_opened)], include_in_schema=False)
+def report(request: Request) -> Response:
+    return templates.TemplateResponse(request, "report_found.html")
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, exc: HTTPException) -> Response:
+    if wants_html(request):
+        message = "Объявление не найдено" if request.url.path.startswith("/p/") else (
+            "Страница не найдена"
+        )
+        return templates.TemplateResponse(
+            request, "not_found.html", {"message": message}, status_code=404
+        )
+    return JSONResponse({"detail": exc.detail}, status_code=404)
