@@ -1,0 +1,9 @@
+**
+!requirements.txt
+!app/
+!app/**
+!spikes/download_model.py
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/.DS_Store
