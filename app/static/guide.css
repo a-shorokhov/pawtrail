@@ -75,6 +75,12 @@
 .example[data-page="3"] .fold { rotate: 1deg }
 .example[data-page="3"] .sheet-map::before { background-position: 98% 12% }
 .slide { position: absolute; inset: 0 0 11%; display: grid; place-items: center; animation: turn .52s var(--ease) both }
+.example[data-page="1"] .slide { animation: place-photo 1.05s cubic-bezier(.32, 0, .2, 1) both }
+.example[data-page="1"] .slip { animation-delay: .62s }
+@keyframes place-photo {
+  from { opacity: 0; transform: translateY(2.5%) rotate(-2deg) scale(.97) }
+  to { opacity: 1; transform: none }
+}
 .example.pending :is(.slide, .slip, .answer, .pin) { opacity: 0; animation: none }
 @keyframes turn { from { opacity: 0; transform: translateY(3%) rotate(-5deg) scale(.92) } }
 .poster {
