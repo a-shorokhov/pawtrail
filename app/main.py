@@ -8,7 +8,6 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response, Up
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from supabase import Client
 
 from app import encoder
@@ -16,6 +15,7 @@ from app.access_log import PrivatePathFilter
 from app.db import get_db, log_event
 from app.storage import download_photo, uploaded_photo
 from app.submissions import guard
+from app.views import templates
 from app.witness import read_photo, router
 
 ROOT = Path(__file__).parent
@@ -23,7 +23,7 @@ logging.getLogger("uvicorn.access").addFilter(PrivatePathFilter())
 app = FastAPI(title="Где видели питомца", redirect_slashes=False)
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
-templates = Jinja2Templates(directory=ROOT / "templates")
+
 
 
 @app.get("/health")
@@ -233,3 +233,8 @@ def verdict(
         raise HTTPException(404, "Совпадение не найдено")
     log_event(db, "match_verdict_set", listing_id=listing["id"], match_id=match_id, verdict=verdict)
     return {"owner_verdict": verdict}
+
+
+@app.get("/", include_in_schema=False)
+def home(request: Request) -> Response:
+    return templates.TemplateResponse(request, "index.html")

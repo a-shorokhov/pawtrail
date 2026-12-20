@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+ <g id="pin"><path d="M20 10c0 5-6 10-8 12-2-2-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></g>
+ <g id="map"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17"/></g>
+ <g id="lock"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></g>
+ <g id="down"><path d="M12 3v18m-7-7 7 7 7-7"/></g>
+ <g id="arrow"><path d="M3 12h18m-7-7 7 7-7 7"/></g>
+ <g id="back"><path d="M21 12H3m7-7-7 7 7 7"/></g>
+ <g id="close"><path d="m5 5 14 14m0-14L5 19"/></g>
+ <g id="menu"><path d="M3 8h18M3 16h18"/></g>
+ <g id="check"><path d="m4 12 5 5L20 6"/></g>
+ <g id="camera"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></g>
+ <g id="locate"><path d="m3 11 18-8-8 18-2-8Z"/></g>
+ <g id="copy"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1 0-1-2V6q0-3 3-3h8q2 0 2 1"/></g>
+ <g id="refresh"><path d="M21 5v6h-6M3 19v-6h6m12-2a9 9 0 0 0-17-3m-1 5a9 9 0 0 0 17 3"/></g>
+ <g id="heart"><path d="M12 21 4 13C-3 6 7 0 12 7c5-7 15-1 8 6Z"/></g>
+</svg>
