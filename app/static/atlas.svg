@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+  <defs>
+    <!-- Small courtyards, footpaths and separate neighbourhood grids -->
+    <pattern id="blocks" width="213" height="178" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+      <path fill="#f3ead4" d="M0 0H213V178H0Z"/>
+      <path stroke="#fffdf3" stroke-width="8" fill="none" d="M0 0H213V178H0ZM83 0V178M0 65H213M83 115H213M162 115V178M132 0V65"/>
+      <path stroke="#fffaf0" stroke-width="2.6" fill="none" d="M0 120H83M42 65V178M22 0V65M83 28H0M132 40H213M153 65V115M163 145H213M105 115V178"/>
+      <path fill="#e1d3b8" fill-rule="evenodd" d="M8 34H68V53H8ZM13 40V48H62V40ZM8 72H34V102H26V81H8ZM51 79H74V86H60V112H51ZM9 149H32V170H23V156H9ZM51 143H69V151H51ZM92 7H124V58H92ZM100 13V49H117V13ZM142 9H202V21H152V32H142ZM176 29H199V35H176ZM92 74H135V108H98V101H127V81H92ZM166 72H205V78H173V106H164ZM112 126H154V158H145V136H112ZM171 151H201V170H194V158H171Z"/>
+      <path fill="#c7d7a7" d="M9 7H66V21H9ZM140 45H199V58H140ZM49 125H72V138H49ZM180 85H205V108H180ZM12 88H22V108H12Z"/>
+    </pattern>
+    <pattern id="east" href="#blocks" patternTransform="rotate(32) scale(.83)"/>
+    <pattern id="south" href="#blocks" patternTransform="rotate(12) scale(.92)"/>
+    <pattern id="trees" width="30" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+      <circle cx="7" cy="8" r="5" fill="#abc695"/>
+      <circle cx="22" cy="27" r="7" fill="#bed49d"/>
+      <circle cx="20" cy="15" r="3" fill="#a2c39a"/>
+    </pattern>
+    <path id="park" d="M-15 203 232 76Q261 60 286 89L391 218Q405 235 380 245L-15 455Z M1142 382 1292 125 1428 202 1278 462Z M60 1000 91 850 302 886 292 973Z M983 975 1094 766 1213 821 1135 983Z"/>
+    <path id="water" d="M-57 610C122 392 232 715 436 707S777 734 874 905 1125 1029 1274 862 1487 780 1654 552"/>
+    <path id="avenue" d="M-20 818 330 637Q383 611 428 674L665 994M-30 470 583 143M-40 209 296 31 375-12M-12 386 279 981M323 -30 520 215Q539 243 510 260L60 499M84 500 241 416 417 669M1260-20 1117 219Q1087 268 1136 297L1620 561M1042 972 1245 604 1522 131 1610 0M1236 624 1442 744Q1486 763 1523 727L1640 612M1321 807 1214 980M1072-19 1223 86 1448 217M1010 533 1280 684M1310 505 1547 109M1420 401 1610 79M-40 813 738 969"/>
+    <path id="road-west" d="M-40 672 405 436"/>
+    <path id="road-east" d="M1110 434 1650 729"/>
+    <g id="bridge"><path fill="#f8f3da" stroke="#ada38a" stroke-width="2.5" d="M-9-67H9V67H-9Z"/><path d="M0-67V67" stroke="#fffdf6" stroke-width="11"/></g>
+  </defs>
+  <path fill="url(#blocks)" d="M0 0H1600V960H0Z"/>
+  <path fill="url(#east)" d="M680 0H1600V960H680Z"/>
+  <path fill="url(#south)" d="M0 816 668 956 1024 958 1240 595 1600 793V960H0Z"/>
+  <use href="#park" fill="#cadca4"/>
+  <use href="#park" fill="url(#trees)"/>
+  <g fill="none">
+    <path stroke="#fdf9e6" stroke-width="4" d="M-5 314Q126 319 162 188T333 157M30 183 222 324M107 154 294 290M1320 152Q1190 309 1285 439M1174 397Q1346 315 1390 203M80 920 259 890 222 973"/>
+    <path stroke="#abc691" stroke-width="2" d="M-5 314Q126 319 162 188T333 157M1320 152Q1190 309 1285 439" stroke-dasharray="2 7"/>
+    <use href="#water" stroke="#fffdf6" stroke-width="127"/>
+    <use href="#water" stroke="#d3dfac" stroke-width="109"/>
+    <use href="#water" stroke="#9bd1d7" stroke-width="75"/>
+    <use href="#water" stroke="#d3e6dc" stroke-width="2" stroke-dasharray="16 14"/>
+    <g stroke-linejoin="round">
+      <use href="#avenue" stroke="#d5c9b0" stroke-width="19"/>
+      <use href="#avenue" stroke="#fffdf5" stroke-width="16"/>
+      <use href="#avenue" stroke="#f2d89e" stroke-width="6"/>
+      <g stroke="#fffdf5" stroke-width="12">
+        <use href="#road-west"/><use href="#road-east"/>
+      </g>
+    </g>
+  </g>
+  <use href="#bridge" transform="translate(113 550) rotate(-27)"/>
+  <use href="#bridge" transform="translate(445 707) rotate(-36)"/>
+  <use href="#bridge" transform="translate(1460 751) rotate(-60)"/>
+  <g font-family="Arial,sans-serif" fill="#847662" font-size="12" letter-spacing="3">
+    <text transform="translate(22 174) rotate(-28)">САДОВЫЙ БУЛЬВАР</text>
+    <text transform="translate(114 734) rotate(-28)">НАБЕРЕЖНАЯ</text>
+    <text transform="translate(1346 313) rotate(-59)">ЛИПОВАЯ АЛЛЕЯ</text>
+    <text transform="translate(1360 410) rotate(29)">ПАРКОВАЯ УЛИЦА</text>
+    <text transform="translate(1078 840) rotate(-61)">РЕЧНОЙ ПЕРЕУЛОК</text>
+    <text transform="translate(328 910) rotate(12)">ЦЕНТРАЛЬНЫЙ ПРОЕЗД</text>
+    <text fill="#547751" transform="translate(86 294) rotate(-28)">СТАРЫЙ ПАРК</text>
+    <text fill="#46747d" font-style="italic" transform="translate(258 642) rotate(28)">река Сосна</text>
+    <text fill="#46747d" font-style="italic" transform="translate(1280 869) rotate(-36)">река Сосна</text>
+  </g>
+</svg>
