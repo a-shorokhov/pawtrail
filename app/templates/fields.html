@@ -1,0 +1,55 @@
+{% from "icons.html" import icon %}
+{% macro error(field) -%}
+<div data-error="{{ field }}" id="error-{{ field }}" role="alert"></div>
+{%- endmacro %}
+
+{% macro species() %}
+<fieldset class="field">
+  <legend>Вид питомца</legend>
+  <div class="species">
+    {% for kind, label in [('cat','Кошка'),('dog','Собака')] %}
+    <label>
+      <input type="radio" name="species" value="{{ kind }}" required aria-describedby="error-species">
+      <img src="/static/photos/{{ kind }}.webp" width="36" height="36" alt="">{{ label }} {{ icon("check") }}
+    </label>
+    {% endfor %}
+  </div>
+  {{ error("species") }}
+</fieldset>
+{% endmacro %}
+
+{% macro photo(required=true) %}
+<div class="field">
+  <label class="upload">
+    <input type="file" name="photo" accept="image/*" aria-describedby="error-photo" {% if required %}required{% endif %}>
+    {{ icon("camera") }}<img hidden alt="Выбранное фото">
+    <span><strong>Добавить фото</strong>{% if not required %} · по желанию{% endif %}<small>JPEG, PNG или WebP до 10 МБ</small></span>
+  </label>
+  <button type="button" class="plain remove" hidden>Убрать фото</button>
+  {{ error("photo") }}
+</div>
+{% endmacro %}
+
+{% macro map_widget(label, prefix="", lat=map_lat, lng=map_lng, zoom=map_zoom, picker=true) %}
+<div class="field">
+  {% if picker %}
+  <div class="row"><strong>{{ label }}</strong><button class="plain" type="button" data-locate>{{ icon("locate") }}Я здесь</button></div>
+  <input type="hidden" name="{{ prefix }}lat"><input type="hidden" name="{{ prefix }}lng">
+  {% endif %}
+  <div class="map" data-lat="{{ lat }}" data-lng="{{ lng }}" data-zoom="{{ zoom }}"
+       data-prefix="{{ prefix }}" aria-label="{{ label }}" aria-describedby="map-hint"></div>
+  {% if picker %}
+  {{ error("location") }}
+  <small id="map-hint" data-location aria-live="polite">Нажмите на карту, чтобы поставить точку.<span class="sr"> Стрелки перемещают карту, Enter выбирает центр.</span></small>
+  {% else %}<small id="map-hint">{{ label }}</small>{% endif %}
+  <small data-tile-warning hidden>Карта загрузилась не полностью. Проверьте подключение и измените масштаб.</small>
+</div>
+{% endmacro %}
+
+{% macro success() %}
+<section id="success" class="notice panel" hidden>
+  {{ icon("check") }}
+  <h1 tabindex="-1"></h1>
+  {{ caller() }}
+</section>
+{% endmacro %}

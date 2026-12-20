@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block head %}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/forms.css">
+<script defer src="/static/vendor/leaflet/leaflet.js"></script>
+{% endblock %}
+{% block page %}workspace{% endblock %}
+{% block content %}
+<div class="sheet">
+  {% block panel %}{% endblock %}
+  <noscript>Чтобы пользоваться картой и отправить форму, включите JavaScript в браузере.</noscript>
+</div>
+{% endblock %}

@@ -25,7 +25,6 @@ app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
-
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -238,3 +237,8 @@ def verdict(
 @app.get("/", include_in_schema=False)
 def home(request: Request) -> Response:
     return templates.TemplateResponse(request, "index.html")
+
+
+@app.get("/listings/new", include_in_schema=False)
+def new_listing(request: Request) -> Response:
+    return templates.TemplateResponse(request, "create.html")
