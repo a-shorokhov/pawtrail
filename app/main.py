@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -72,6 +72,42 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
         },
         422,
     )
+
+
+PAGE_SIZE = 12
+
+
+@app.get("/listings", response_model=dict[str, Any])
+def browse_listings(
+    request: Request,
+    response: Response,
+    db: Database,
+    species: Literal["cat", "dog"] | None = None,
+    page: Annotated[int, Query(ge=1, le=1000000)] = 1,
+) -> dict[str, Any] | Response:
+    offset = (page - 1) * PAGE_SIZE
+    query = (
+        db.table("listings")
+        .select("public_slug,species,title,description")
+        .eq("status", "active")
+    )
+    if species:
+        query = query.eq("species", species)
+    # Supabase ranges include the end. One extra row tells us whether to offer Next.
+    rows = query.order("id", desc=True).range(offset, offset + PAGE_SIZE).execute().data
+    items = [
+        {
+            "species": row["species"],
+            "title": row["title"],
+            "description": row["description"],
+            "public_url": f"/p/{row['public_slug']}",
+            "photo_url": f"/p/{row['public_slug']}/photo",
+        }
+        for row in rows[:PAGE_SIZE]
+    ]
+    data = {"items": items, "page": page, "has_more": len(rows) > PAGE_SIZE}
+    response.headers["Vary"] = "Accept"
+    return data
 
 
 @app.post("/listings", status_code=201, dependencies=[Depends(guard)])
