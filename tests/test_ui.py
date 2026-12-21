@@ -37,6 +37,10 @@ def test_report_event_and_missing_card(api: TestClient, tables: dict) -> None:
     assert "checked" not in consent and "required" not in consent
     assert 'action="/sightings/photo"' in report.text
     assert 'aria-label="Поиск по адресу"' in report.text
+    assert 'aria-describedby="address-help"' in report.text
+    assert report.text.index("Photon") < report.text.index('type="search"')
+    assert "даже без совпадений" in report.text
+    assert "максимум трёх объявлений" in report.text
     assert tables["events"][-1]["event_name"] == "sighting_form_opened"
     missing = api.get("/p/unknown", headers=HTML)
     assert missing.status_code == 404
@@ -57,6 +61,7 @@ def test_card_negotiation_privacy_and_closure(api: TestClient, photo: bytes) -> 
     assert page.text.count('aria-label="Поиск по адресу"') == 1
     assert "54.12345" not in page.text
     assert "allow_future" not in page.text
+    assert "личная ссылка на карту владельца" in page.text
     assert links["manage_url"] not in page.text
     assert "&lt;b&gt;Мурка&lt;/b&gt;" in page.text
     assert f'action="{path}/sightings"' in page.text

@@ -34,9 +34,10 @@
 <div class="field">
   {% if picker %}
   <div class="row"><strong>{{ label }}</strong><button class="plain" type="button" data-locate>{{ icon("locate") }}Я здесь</button></div>
+  <small id="address-help">При вводе адреса текст уходит в сервис Photon. Можно сразу выбрать точку на карте.</small>
   <div class="address">
     <input type="search" aria-label="Поиск по адресу" placeholder="Город, улица, дом"
-           autocomplete="off" enterkeyhint="search" maxlength="160" spellcheck="false">
+           aria-describedby="address-help" autocomplete="off" enterkeyhint="search" maxlength="160" spellcheck="false">
     <button type="button" class="find" aria-label="Найти адрес" title="Найти адрес">{{ icon("search") }}</button>
     <div class="addresses" hidden></div>
     <small role="status"></small>

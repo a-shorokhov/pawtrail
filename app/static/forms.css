@@ -144,7 +144,6 @@ textarea { resize: vertical; min-height: 5rem }
   #direct .panel { padding: .8rem 1rem }
   #direct .stack, #direct .sighting { gap: .65rem }
   #direct .map { height: clamp(9rem,20svh,12rem) }
-  #direct .tip { display: none }
   #direct .extras { padding-block: .35rem }
   #direct .extras summary { font-size: .92rem }
   #direct .extras small { display: block }
